@@ -676,8 +676,8 @@ def check_show_all_questions(context, extension_id):
     wait_for_root(page, BOOLEAN_SETTINGS)
     page.wait_for_selector("#saq-launcher.is-shown", timeout=5000)
 
-    check(page.locator("#saq-launcher").inner_text().strip() == "All Questions",
-          "quiz page shows the All Questions launcher")
+    check(page.locator("#saq-launcher").inner_text().strip() == "Show all questions",
+          "quiz page shows the Show all questions launcher")
 
     popup = open_popup(context, extension_id)
     page.bring_to_front()
@@ -686,10 +686,12 @@ def check_show_all_questions(context, extension_id):
 
     check(page.locator(".saq-block").count() == 3,
           "show all questions captures every question")
-    check(page.locator(".saq-title").inner_text() == "All Questions",
+    check(page.locator(".saq-title").inner_text() == "All questions",
           "show all questions opens the question sheet")
     check(page.locator(".saq-clock-val").inner_text() == "12:34",
           "question sheet mirrors the live timer")
+    check(page.locator('.saq-btn[data-act="pdf"]').count() == 1,
+          "question sheet offers a PDF download action")
 
     block = page.locator('.saq-block[data-q="1"]')
     block.locator('[role="radio"]').nth(1).click()

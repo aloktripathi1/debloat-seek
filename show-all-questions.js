@@ -1,4 +1,4 @@
-/* Show every IITM quiz question at once in a bottom sheet. The live
+/* Show every IITM quiz question at once in a clean dialog. The live
    app-assessment-question owns the form state, so the sheet is a mirror:
    answers are replayed on it. Ported from the [unfold] extension. */
 (async () => {
@@ -45,7 +45,319 @@
   const isQuiz = () => !!$(SEL.chips) && !!liveQ();
 
   // ── Styles ──────────────────────────────────────────────────────────────
-  const CSS = "  :root {\n    --saq-ease-out: cubic-bezier(0.23, 1, 0.32, 1);\n    --saq-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);\n    --saq-bg: #f7f7f8;\n    --saq-card: #ffffff;\n    --saq-border: #e7e7e9;\n    --saq-ink: #18181b;\n    --saq-muted: #71717a;\n    --saq-primary: #1f1f23;\n    --saq-primary-strong: #000000;\n    --saq-primary-ring: rgba(31, 31, 35, 0.32);\n  }\n  #saq-overlay {\n    position: fixed; inset: 0; z-index: 2147483600;\n    display: flex; align-items: center; justify-content: center;\n    background: rgba(247, 247, 248, 0.72);\n    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);\n    opacity: 1; transition: opacity 200ms var(--saq-ease-out);\n  }\n  #saq-overlay[data-leaving] { opacity: 0; }\n  .saq-card {\n    display: flex; flex-direction: column; gap: 16px; width: 272px;\n    padding: 22px; border-radius: 14px; background: var(--saq-card);\n    border: 1px solid var(--saq-border);\n    box-shadow: 0 8px 30px -12px rgba(24,24,27,.18);\n    font: 500 14px/1.5 system-ui, -apple-system, \"Segoe UI\", sans-serif;\n    color: var(--saq-ink);\n    animation: saq-pop 240ms var(--saq-ease-out) both;\n  }\n  .saq-card-row { display: flex; align-items: center; gap: 12px; }\n  .saq-spinner {\n    width: 18px; height: 18px; flex: none; border-radius: 50%;\n    border: 2px solid #e4e4e7; border-top-color: var(--saq-primary);\n    animation: saq-spin .7s linear infinite;\n  }\n  .saq-count { margin-left: auto; color: var(--saq-muted); font-variant-numeric: tabular-nums; }\n  .saq-track { height: 3px; border-radius: 999px; background: #ebebed; overflow: hidden; }\n  .saq-bar { height: 100%; width: 100%; background: var(--saq-primary);\n    transform: scaleX(0); transform-origin: left;\n    transition: transform 220ms var(--saq-ease-out); }\n\n  /* Full-width bottom sheet over a dimmed backdrop; a launcher brings it back. */\n  #saq-backdrop {\n    position: fixed; inset: 0; z-index: 2147483400;\n    background: rgba(24,24,27,.42);\n    -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);\n    opacity: 0; pointer-events: none;\n    transition: opacity 360ms var(--saq-ease-drawer);\n  }\n  #saq-backdrop.is-open { opacity: 1; pointer-events: auto; }\n\n  #saq-sheet {\n    position: fixed; left: 0; right: 0; bottom: 0; z-index: 2147483450;\n    height: 94vh; display: flex; flex-direction: column;\n    background: var(--saq-bg); color: var(--saq-ink); color-scheme: light;\n    border-radius: 16px 16px 0 0;\n    box-shadow: 0 -10px 48px -16px rgba(24,24,27,.35);\n    font-family: system-ui, -apple-system, \"Segoe UI\", sans-serif;\n    transform: translateY(100%); will-change: transform;\n    transition: transform 400ms var(--saq-ease-drawer);\n  }\n  #saq-sheet.is-open { transform: translateY(0); }\n  #saq-sheet.is-dragging { transition: none; }\n  .saq-grip { flex: none; display: flex; justify-content: center;\n    padding: 10px 0 2px; cursor: grab; touch-action: none; }\n  .saq-grip::before { content: \"\"; width: 38px; height: 5px; border-radius: 999px;\n    background: #d4d4d8; transition: background 150ms ease; }\n  .saq-header {\n    flex: none; display: flex; align-items: center; gap: 10px;\n    padding: 4px 16px 12px;\n  }\n  .saq-title { font: 600 15px system-ui; color: var(--saq-ink); }\n  .saq-count-pill { font: 500 13px system-ui; color: var(--saq-muted);\n    font-variant-numeric: tabular-nums; }\n  .saq-tag { font: 600 11px system-ui; letter-spacing: .02em;\n    color: #15803d; background: #dcfce7; padding: 3px 9px; border-radius: 999px; }\n  .saq-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }\n  .saq-btn {\n    display: inline-flex; align-items: center; gap: 6px;\n    font: 600 13px system-ui; color: #3f3f46;\n    background: #f1f1f3; border: 1px solid rgba(16,24,40,.05);\n    padding: 8px 13px; border-radius: 10px; cursor: pointer;\n    box-shadow: 0 1px 1.5px rgba(16,24,40,.04), inset 0 1px 0 rgba(255,255,255,.7);\n    transition: transform 150ms var(--saq-ease-out), background 150ms ease,\n      box-shadow 150ms ease, color 150ms ease;\n  }\n  .saq-btn:active {\n    transform: scale(0.96);\n    background: #e4e4e7;\n    box-shadow: inset 0 1px 2px rgba(16,24,40,.12);\n  }\n  .saq-btn svg { width: 15px; height: 15px; opacity: .65; }\n  .saq-icon {\n    width: 34px; height: 34px; padding: 0; gap: 0;\n    justify-content: center; border-radius: 999px; color: var(--saq-muted);\n  }\n  .saq-icon svg { width: 16px; height: 16px; opacity: .8; }\n  .saq-clock {\n    display: inline-flex; align-items: center; gap: 5px;\n    font: 600 12.5px system-ui; font-variant-numeric: tabular-nums;\n    color: var(--saq-muted); white-space: nowrap; margin-right: 2px;\n  }\n  .saq-clock svg { width: 14px; height: 14px; opacity: .65; }\n  .saq-warn {\n    flex: none; display: flex; align-items: center; gap: 8px;\n    padding: 10px 16px; color: #92400e; background: #fef3c7;\n    border-bottom: 1px solid #fcd34d; font: 500 13px/1.4 system-ui;\n  }\n  .saq-warn svg { flex: none; width: 16px; height: 16px; }\n  .saq-scroll {\n    flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;\n    padding: 18px 16px 48px;\n    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - 30px), transparent 100%);\n    mask-image: linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - 30px), transparent 100%);\n  }\n  .saq-inner { max-width: 760px; margin: 0 auto;\n    animation: saq-fade 200ms var(--saq-ease-out) both; }\n\n  .saq-launcher {\n    position: fixed; left: 50%; bottom: 26px; z-index: 2147483400;\n    display: flex; align-items: center; gap: 9px;\n    padding: 13px 22px; border: 0; border-radius: 999px;\n    color: #fff; cursor: pointer; font: 600 14px/1 system-ui; letter-spacing: .01em;\n    background-color: var(--saq-primary);\n    background-image: none;\n    box-shadow:\n      0 1px 1px rgba(16,24,40,.08),\n      0 4px 10px -2px rgba(16,24,40,.42),\n      0 14px 30px -10px rgba(16,24,40,.5),\n      inset 0 1px 0 rgba(255,255,255,.30),\n      inset 0 -1px 0 rgba(16,24,40,.18);\n    transform: translate(-50%, 10px) scale(0.96); opacity: 0; pointer-events: none;\n    transition: transform 260ms var(--saq-ease-out), opacity 200ms ease,\n      box-shadow 200ms ease, background-color 150ms ease;\n  }\n  .saq-launcher.is-shown { transform: translateX(-50%); opacity: 1; pointer-events: auto; }\n  .saq-launcher:active {\n    transform: translateX(-50%) scale(0.97);\n    box-shadow:\n      0 1px 2px rgba(16,24,40,.4),\n      inset 0 1px 2px rgba(16,24,40,.28),\n      inset 0 1px 0 rgba(255,255,255,.1);\n  }\n  .saq-launcher:focus-visible { outline: 0;\n    box-shadow:\n      0 4px 10px -2px rgba(16,24,40,.42),\n      0 14px 30px -10px rgba(16,24,40,.5),\n      inset 0 1px 0 rgba(255,255,255,.3),\n      0 0 0 4px var(--saq-primary-ring);\n  }\n  .saq-launcher svg { width: 16px; height: 16px; opacity: .92; }\n\n  .saq-block {\n    position: relative; margin: 0 0 16px;\n    background: var(--saq-card); border: 1px solid rgba(16,24,40,.045);\n    border-radius: 16px; padding: 18px 22px 22px; scroll-margin-top: 8px;\n    box-shadow: 0 1px 2px rgba(16,24,40,.04), 0 10px 24px -14px rgba(16,24,40,.16);\n    animation: saq-rise 280ms var(--saq-ease-out) both;\n  }\n  .saq-qlabel {\n    margin: 0 0 14px;\n    font: 600 11px system-ui; letter-spacing: .06em; text-transform: uppercase;\n    color: var(--saq-muted);\n  }\n  .saq-block.is-syncing { opacity: .55; filter: blur(1.5px); pointer-events: none;\n    transition: opacity 200ms ease, filter 200ms ease; }\n  .saq-block.is-syncing::after {\n    content: \"\"; position: absolute; top: 14px; right: 14px;\n    width: 15px; height: 15px; border-radius: 50%;\n    border: 2px solid #e4e4e7; border-top-color: var(--saq-ink);\n    animation: saq-spin .7s linear infinite;\n  }\n  /* answer did not confirm \"Saved\" — flag it so the user re-checks natively */\n  .saq-block.saq-unsaved { border-color: #f87171; box-shadow: 0 0 0 1px #f87171; }\n  .saq-block.saq-unsaved::before {\n    content: \"Not saved — check on the original quiz\";\n    position: absolute; top: -1px; right: -1px;\n    padding: 4px 11px; border-radius: 0 16px 0 12px;\n    background: #ef4444; color: #fff; font: 600 11px system-ui; z-index: 5;\n  }\n  /* Hide the component's legend — escaped duplicate of the captured prompt. */\n  #saq-sheet legend, #saq-sheet .choices-legend { display: none !important; }\n  .saq-stem { margin: 2px 0 16px; font: 500 16px/1.6 system-ui; color: var(--saq-ink); }\n  .saq-stem .katex { font-size: 1.04em; }\n  .saq-stem p { margin: 0 0 8px; }\n  /* Review mode: result banner + feedback callout */\n  #saq-sheet .evaluated-answer .header {\n    display: flex; align-items: baseline; justify-content: space-between;\n    gap: 12px; margin-bottom: 12px; font-weight: 600;\n  }\n  #saq-sheet .feedback {\n    margin-top: 16px; padding: 12px 14px; border-radius: 12px;\n    background: #f7f7f8; border: 1px solid var(--saq-border);\n    font: 400 14px/1.55 system-ui; color: var(--saq-ink);\n  }\n  #saq-sheet .feedback .title {\n    display: flex; align-items: center; gap: 6px; margin-bottom: 6px;\n    font: 600 11px system-ui; letter-spacing: .04em; text-transform: uppercase;\n  }\n  /* Flatten the field wrapper's own box so we don't get a box-in-box. */\n  #saq-sheet .textarea-wrapper,\n  #saq-sheet .form-field {\n    border: 0 !important; background: transparent !important;\n    box-shadow: none !important; padding: 0 !important;\n  }\n  /* Style the captured text answer fields */\n  #saq-sheet textarea,\n  #saq-sheet input[type=text],\n  #saq-sheet input[type=number] {\n    width: 100%; box-sizing: border-box;\n    font: 500 15px/1.5 system-ui !important; color: var(--saq-ink) !important;\n    background: #fff !important; border: 1px solid var(--saq-border); border-radius: 12px;\n    -webkit-text-fill-color: var(--saq-ink); caret-color: var(--saq-ink);\n    padding: 12px 14px; outline: none; resize: vertical;\n    box-shadow: inset 0 1px 2px rgba(16,24,40,.04);\n    transition: border-color 150ms ease, box-shadow 150ms ease;\n  }\n  #saq-sheet textarea { min-height: 120px; }\n  #saq-sheet textarea:focus,\n  #saq-sheet input[type=text]:focus,\n  #saq-sheet input[type=number]:focus {\n    border-color: var(--saq-primary);\n    box-shadow: inset 0 1px 2px rgba(16,24,40,.03), 0 0 0 3px var(--saq-primary-ring);\n  }\n  #saq-sheet textarea::placeholder, #saq-sheet input::placeholder {\n    color: #a1a1aa !important;\n    -webkit-text-fill-color: #a1a1aa;\n    font-family: system-ui;\n  }\n\n  /* Hover motion only on fine pointers — a tap shouldn't trigger it on touch. */\n  @media (hover: hover) and (pointer: fine) {\n    .saq-grip:hover::before { background: #b8b8bd; }\n    .saq-btn:hover { background: #e9e9ec; color: var(--saq-ink); }\n    .saq-btn:hover svg { opacity: .85; }\n    .saq-launcher:hover {\n      background-color: var(--saq-primary-strong);\n      box-shadow:\n        0 1px 1px rgba(16,24,40,.08),\n        0 6px 14px -2px rgba(16,24,40,.5),\n        0 18px 38px -10px rgba(16,24,40,.55),\n        inset 0 1px 0 rgba(255,255,255,.34),\n        inset 0 -1px 0 rgba(16,24,40,.2);\n    }\n  }\n\n  @keyframes saq-spin { to { transform: rotate(360deg); } }\n  @keyframes saq-pop { from { opacity: 0; transform: scale(0.97); } }\n  @keyframes saq-fade { from { opacity: 0; } }\n  @keyframes saq-rise { from { opacity: 0; transform: translateY(6px); } }\n  @media (prefers-reduced-motion: reduce) {\n    .saq-card, .saq-inner, .saq-block { animation: saq-fade 160ms ease both; }\n    /* Drop the drawer slide — fade in place instead of moving the viewport. */\n    #saq-sheet { transform: none; opacity: 0; pointer-events: none;\n      transition: opacity 180ms ease; }\n    #saq-sheet.is-open { opacity: 1; pointer-events: auto; }\n    #saq-backdrop, .saq-launcher { transition: opacity 160ms ease; }\n    .saq-btn, .saq-block.is-syncing { transition: opacity 160ms ease; }\n    .saq-block.is-syncing { filter: none; }\n  }\n\n  /* Compact density (popup toggle) */\n  #saq-sheet.saq-compact .saq-inner { max-width: 680px; }\n  #saq-sheet.saq-compact .saq-block { padding: 12px 16px; margin-bottom: 10px; }\n  #saq-sheet.saq-compact .saq-stem { font-size: 15px; margin-bottom: 11px; }\n  #saq-sheet.saq-compact .saq-qlabel { margin-bottom: 9px; }\n\n  /* Print: flatten the fixed sheet into normal flow, hide everything else. */\n  @media print {\n    body > * { display: none !important; }\n    body > #saq-sheet { display: block !important; }\n    #saq-sheet {\n      position: static !important; height: auto !important; transform: none !important;\n      box-shadow: none !important; border-radius: 0 !important;\n      background: #fff !important; color: #000 !important;\n    }\n    .saq-grip, .saq-header, .saq-warn { display: none !important; }\n    .saq-scroll { overflow: visible !important; height: auto !important;\n      -webkit-mask-image: none !important; mask-image: none !important; padding: 0 !important; }\n    .saq-inner { max-width: none !important; }\n    .saq-block { break-inside: avoid; background: #fff !important; color: #000 !important;\n      border: 1px solid #ddd !important; box-shadow: none !important; animation: none !important; }\n    .saq-block .saq-stem, .saq-block .saq-stem * { color: #000 !important; }\n  }\n";
+  const CSS = `:root {
+  --saq-font: var(--seek-font-sans, Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  --saq-bg: var(--seek-surface, #ffffff);
+  --saq-subtle: var(--seek-surface-subtle, #f9f9fa);
+  --saq-strong: var(--seek-surface-strong, #eff0f2);
+  --saq-border: var(--seek-border, #e4e7ed);
+  --saq-border-strong: var(--seek-border-strong, #d3d8e2);
+  --saq-text: var(--seek-text, #202124);
+  --saq-muted: var(--seek-text-muted, #5f6368);
+  --saq-subtle-text: var(--seek-text-subtle, #7a8296);
+  --saq-accent: var(--seek-accent, #494f69);
+  --saq-accent-soft: var(--seek-accent-soft, #e9ebf2);
+  --saq-on-accent: var(--seek-on-accent, #ffffff);
+  --saq-focus: var(--seek-focus, #3384ff);
+  --saq-radius-sm: var(--seek-radius-sm, 8px);
+  --saq-radius: var(--seek-radius-md, 12px);
+  --saq-radius-lg: var(--seek-radius-lg, 16px);
+  --saq-shadow: var(--seek-shadow-lg, 0 24px 60px -40px rgba(16, 24, 40, 0.55));
+  --saq-duration: var(--seek-duration, 180ms);
+  --saq-ease: var(--seek-ease, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+
+#saq-overlay {
+  position: fixed; inset: 0; z-index: 2147483600;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(16, 24, 40, 0.38);
+  opacity: 1; transition: opacity var(--saq-duration) var(--saq-ease);
+}
+#saq-overlay[data-leaving] { opacity: 0; }
+.saq-card {
+  display: flex; flex-direction: column; gap: 12px;
+  width: min(320px, calc(100vw - 32px));
+  padding: 20px;
+  border: 1px solid var(--saq-border);
+  border-radius: var(--saq-radius);
+  background: var(--saq-bg);
+  color: var(--saq-text);
+  box-shadow: var(--saq-shadow);
+  font-family: var(--saq-font);
+  font-size: 13px; line-height: 1.5;
+}
+.saq-card-row { display: flex; align-items: center; gap: 10px; }
+.saq-msg { color: var(--saq-muted); word-break: break-word; }
+.saq-spinner {
+  width: 16px; height: 16px; flex: none; border-radius: 50%;
+  border: 2px solid var(--saq-border);
+  border-top-color: var(--saq-accent);
+  animation: saq-spin 0.7s linear infinite;
+}
+.saq-count { margin-left: auto; color: var(--saq-muted); font-variant-numeric: tabular-nums; }
+.saq-track { height: 3px; border-radius: 999px; background: var(--saq-strong); overflow: hidden; }
+.saq-bar {
+  height: 100%; width: 100%; background: var(--saq-accent);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 220ms var(--saq-ease);
+}
+
+/* Backdrop and centered dialog. */
+#saq-backdrop {
+  position: fixed; inset: 0; z-index: 2147483400;
+  background: rgba(16, 24, 40, 0.38);
+  opacity: 0; pointer-events: none;
+  transition: opacity var(--saq-duration) var(--saq-ease);
+}
+#saq-backdrop.is-open { opacity: 1; pointer-events: auto; }
+
+#saq-sheet {
+  position: fixed; top: 50%; left: 50%; z-index: 2147483450;
+  display: flex; flex-direction: column;
+  width: min(760px, calc(100vw - 32px));
+  max-height: min(84vh, 880px);
+  border: 1px solid var(--saq-border);
+  border-radius: var(--saq-radius-lg);
+  background: var(--saq-bg);
+  color: var(--saq-text);
+  box-shadow: var(--saq-shadow);
+  font-family: var(--saq-font);
+  color-scheme: light;
+  opacity: 0; pointer-events: none;
+  transform: translate(-50%, -48%) scale(0.98);
+  transition:
+    opacity var(--saq-duration) var(--saq-ease),
+    transform var(--saq-duration) var(--saq-ease);
+}
+#saq-sheet.is-open {
+  opacity: 1; pointer-events: auto;
+  transform: translate(-50%, -50%) scale(1);
+}
+html[data-seek-theme="dark"] #saq-sheet,
+html[data-seek-theme="black"] #saq-sheet { color-scheme: dark; }
+
+.saq-header {
+  flex: none; display: flex; align-items: center; gap: 8px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--saq-border);
+}
+.saq-title { color: var(--saq-text); font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+.saq-count-pill { color: var(--saq-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.saq-tag {
+  padding: 2px 8px; border-radius: 999px;
+  background: var(--saq-accent-soft); color: var(--saq-accent);
+  font-size: 11px; font-weight: 600;
+}
+.saq-actions { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+.saq-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 32px; padding: 0 10px;
+  border: 1px solid var(--saq-border);
+  border-radius: var(--saq-radius-sm);
+  background: var(--saq-bg);
+  color: var(--saq-muted);
+  font: 500 12px/1 var(--saq-font);
+  cursor: pointer;
+  transition:
+    background-color var(--saq-duration) var(--saq-ease),
+    border-color var(--saq-duration) var(--saq-ease),
+    color var(--saq-duration) var(--saq-ease);
+}
+.saq-btn:hover { background: var(--saq-subtle); border-color: var(--saq-border-strong); color: var(--saq-text); }
+.saq-btn:focus-visible { outline: 2px solid var(--saq-focus); outline-offset: 2px; }
+.saq-btn svg { width: 15px; height: 15px; }
+.saq-icon { width: 32px; padding: 0; border-color: transparent; background: transparent; }
+.saq-icon:hover { background: var(--saq-subtle); }
+.saq-clock {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 0 6px;
+  color: var(--saq-muted);
+  font-size: 12px; font-weight: 500;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.saq-clock svg { width: 14px; height: 14px; }
+.saq-warn {
+  flex: none; display: flex; align-items: center; gap: 8px;
+  padding: 9px 18px;
+  border-bottom: 1px solid #fcd34d;
+  background: #fffbeb; color: #92400e;
+  font-size: 12px; line-height: 1.45;
+}
+.saq-warn svg { flex: none; width: 15px; height: 15px; }
+
+.saq-scroll {
+  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  padding: 4px 18px 18px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--saq-border-strong) transparent;
+}
+.saq-inner { max-width: 100%; margin: 0 auto; }
+
+.saq-launcher {
+  position: fixed; left: 50%; bottom: 24px; z-index: 2147483400;
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 40px; padding: 0 15px;
+  border: 1px solid var(--saq-accent);
+  border-radius: var(--saq-radius-sm);
+  background: var(--saq-accent);
+  color: var(--saq-on-accent);
+  font: 600 13px/1 var(--saq-font);
+  box-shadow: var(--seek-shadow-md, 0 16px 40px -32px rgba(16, 24, 40, 0.45));
+  cursor: pointer;
+  opacity: 0; pointer-events: none;
+  transform: translate(-50%, 6px);
+  transition:
+    opacity var(--saq-duration) var(--saq-ease),
+    transform var(--saq-duration) var(--saq-ease),
+    background-color var(--saq-duration) var(--saq-ease);
+}
+.saq-launcher.is-shown { opacity: 1; pointer-events: auto; transform: translateX(-50%); }
+.saq-launcher:hover { filter: brightness(0.95); }
+.saq-launcher:focus-visible { outline: 2px solid var(--saq-focus); outline-offset: 2px; }
+.saq-launcher svg { width: 16px; height: 16px; }
+
+.saq-block {
+  position: relative;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--saq-border);
+  scroll-margin-top: 8px;
+}
+.saq-block:last-child { border-bottom: 0; padding-bottom: 6px; }
+.saq-qlabel {
+  margin: 0 0 8px;
+  color: var(--saq-subtle-text);
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+}
+.saq-block.is-syncing {
+  opacity: 0.55; pointer-events: none;
+  transition: opacity var(--saq-duration) var(--saq-ease);
+}
+.saq-block.is-syncing::after {
+  content: ""; position: absolute; top: 18px; right: 0;
+  width: 14px; height: 14px; border-radius: 50%;
+  border: 2px solid var(--saq-border);
+  border-top-color: var(--saq-text);
+  animation: saq-spin 0.7s linear infinite;
+}
+.saq-block.saq-unsaved { border-bottom-color: #f87171; }
+.saq-block.saq-unsaved::before {
+  content: "Not saved — check the original quiz";
+  position: absolute; top: 14px; right: 0;
+  padding: 3px 8px; border-radius: var(--saq-radius-sm);
+  background: #dc2626; color: #fff;
+  font-size: 11px; font-weight: 600;
+}
+#saq-sheet legend, #saq-sheet .choices-legend { display: none !important; }
+.saq-stem {
+  margin: 0 0 14px;
+  color: var(--saq-text);
+  font-size: 15px; font-weight: 400; line-height: 1.6;
+}
+.saq-stem .katex { font-size: 1.04em; }
+.saq-stem p { margin: 0 0 8px; }
+#saq-sheet .evaluated-answer .header {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 12px; margin-bottom: 12px; font-weight: 600;
+}
+#saq-sheet .feedback {
+  margin-top: 16px; padding: 12px 14px;
+  border: 1px solid var(--saq-border);
+  border-radius: var(--saq-radius-sm);
+  background: var(--saq-subtle);
+  color: var(--saq-text);
+  font-size: 14px; line-height: 1.55;
+}
+#saq-sheet .feedback .title {
+  display: flex; align-items: center; gap: 6px; margin-bottom: 6px;
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 0.04em; text-transform: uppercase;
+}
+#saq-sheet .textarea-wrapper,
+#saq-sheet .form-field {
+  border: 0 !important; background: transparent !important;
+  box-shadow: none !important; padding: 0 !important;
+}
+#saq-sheet textarea,
+#saq-sheet input[type=text],
+#saq-sheet input[type=number] {
+  width: 100%; box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--saq-border);
+  border-radius: var(--saq-radius-sm);
+  background: var(--saq-bg) !important;
+  color: var(--saq-text) !important;
+  -webkit-text-fill-color: var(--saq-text);
+  caret-color: var(--saq-text);
+  font: 400 14px/1.5 var(--saq-font) !important;
+  outline: none; resize: vertical;
+  transition:
+    border-color var(--saq-duration) var(--saq-ease),
+    box-shadow var(--saq-duration) var(--saq-ease);
+}
+#saq-sheet textarea { min-height: 110px; }
+#saq-sheet textarea:focus,
+#saq-sheet input[type=text]:focus,
+#saq-sheet input[type=number]:focus {
+  border-color: var(--saq-focus);
+  box-shadow: 0 0 0 3px var(--saq-accent-soft);
+}
+#saq-sheet textarea::placeholder,
+#saq-sheet input::placeholder {
+  color: var(--saq-subtle-text) !important;
+  -webkit-text-fill-color: var(--saq-subtle-text);
+}
+
+@keyframes saq-spin { to { transform: rotate(360deg); } }
+@keyframes saq-fade { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  #saq-sheet {
+    transform: translate(-50%, -50%);
+    transition: opacity 120ms ease;
+  }
+  .saq-launcher { transform: translateX(-50%); transition: opacity 120ms ease; }
+}
+
+#saq-sheet.saq-compact .saq-block { padding: 12px 0; }
+#saq-sheet.saq-compact .saq-stem { font-size: 14px; margin-bottom: 10px; }
+#saq-sheet.saq-compact .saq-qlabel { margin-bottom: 6px; }
+
+@media (max-width: 600px) {
+  #saq-sheet { width: calc(100vw - 16px); max-height: calc(100vh - 16px); }
+  .saq-header { padding: 12px 14px; }
+  .saq-scroll { padding: 2px 14px 14px; }
+  .saq-launcher { bottom: 16px; }
+  .saq-btn[data-act="refresh"] span { display: none; }
+  .saq-btn[data-act="refresh"] { width: 32px; padding: 0; }
+}
+
+@media (max-width: 420px) {
+  .saq-count-label { display: none; }
+}
+
+@media print {
+  body > * { display: none !important; }
+  body > #saq-sheet { display: block !important; }
+  #saq-sheet {
+    position: static !important;
+    width: auto !important; max-height: none !important; height: auto !important;
+    opacity: 1 !important; pointer-events: auto !important;
+    transform: none !important;
+    border: 0 !important; border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important; color: #000 !important;
+  }
+  .saq-header, .saq-warn { display: none !important; }
+  .saq-scroll { overflow: visible !important; height: auto !important; padding: 0 !important; }
+  .saq-inner { max-width: none !important; }
+  .saq-block {
+    break-inside: avoid;
+    border-bottom: 1px solid #ddd !important;
+    background: #fff !important; color: #000 !important;
+  }
+  .saq-block .saq-stem, .saq-block .saq-stem * { color: #000 !important; }
+}`;
 
   const ensureStyle = () => {
     // Idempotent: detect() runs on every portal mutation, so removing and
@@ -349,7 +661,7 @@
       if (!fg || fg.a < 0.05) continue;
       const lit = luma(fg), bg = luma(surface(el));
       const color =
-        lit > 0.55 && bg > 0.55 ? "var(--saq-ink)" :
+        lit > 0.55 && bg > 0.55 ? "#18181b" :
         lit < 0.35 && bg < 0.45 ? "#f4f4f5" : "";
       if (!color) continue;
       el.style.setProperty("color", color, "important");
@@ -363,7 +675,7 @@
     launch: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
     warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>',
     refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>',
-    print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg>',
+    download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>',
     clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   };
 
@@ -376,7 +688,6 @@
       b.className = "saq-block";
       b.id = "saq-q-" + i;
       b.dataset.q = i;
-      b.style.animationDelay = Math.min(i, 8) * 40 + "ms";
       fillBlock(b, i);
       inner.appendChild(b);
     });
@@ -397,15 +708,14 @@
       ? `<div class="saq-warn">${ICON.warn}<span>${captureWarning}</span></div>`
       : "";
     sheet.innerHTML = `
-      <div class="saq-grip" title="Drag down to dismiss"></div>
       <div class="saq-header">
-        <span class="saq-title">All Questions</span>
-        <span class="saq-count-pill">${snaps.length}</span>
+        <span class="saq-title">All questions</span>
+        <span class="saq-count-pill">${snaps.length}<span class="saq-count-label"> ${snaps.length === 1 ? "question" : "questions"}</span></span>
         ${reviewMode ? '<span class="saq-tag">Results</span>' : ""}
         <div class="saq-actions">
           <span class="saq-clock" title="Time remaining">${ICON.clock}<span class="saq-clock-val"></span></span>
-          <button class="saq-btn saq-icon" data-act="print" title="Print / Save as PDF">${ICON.print}</button>
-          <button class="saq-btn" data-act="refresh">${ICON.refresh}<span>Refresh</span></button>
+          <button class="saq-btn saq-icon" data-act="pdf" title="Save as PDF (opens print dialog)" aria-label="Save as PDF">${ICON.download}</button>
+          <button class="saq-btn" data-act="refresh" title="Refresh questions">${ICON.refresh}<span>Refresh</span></button>
           <button class="saq-btn saq-icon" data-act="dismiss" title="Close">${ICON.close}</button>
         </div>
       </div>
@@ -415,7 +725,6 @@
     // Listen on the whole sheet so header actions fire too, not just the scroll area.
     sheet.addEventListener("click", onClick, true);
     sheet.addEventListener("change", onChange, true);
-    wireDrag($(".saq-grip", sheet), sheet);
     return sheet;
   };
 
@@ -503,7 +812,7 @@
     if (btn) {
       e.preventDefault();
       if (btn.dataset.act === "refresh") refresh();
-      else if (btn.dataset.act === "print") window.print();
+      else if (btn.dataset.act === "pdf") window.print();
       else dismiss();
       return;
     }
@@ -545,40 +854,6 @@
     }, true);
   }
 
-  // ── Drag-to-dismiss (grip / sheet header) ────────────────────────────────
-  function wireDrag(grip, sheet) {
-    let start = null;
-    const onMove = (e) => {
-      if (!start) return;
-      const dy = Math.max(0, e.clientY - start.y);
-      sheet.style.transform = `translateY(${dy}px)`;
-      const bd = $("#saq-backdrop");
-      if (bd) bd.style.opacity = String(Math.max(0, 1 - dy / (innerHeight * 0.6)));
-    };
-    const onUp = (e) => {
-      if (!start) return;
-      const dy = Math.max(0, e.clientY - start.y);
-      const velocity = dy / Math.max(1, Date.now() - start.t);
-      grip.releasePointerCapture?.(e.pointerId);
-      grip.removeEventListener("pointermove", onMove);
-      grip.removeEventListener("pointerup", onUp);
-      sheet.classList.remove("is-dragging");
-      sheet.style.transform = "";
-      const bd = $("#saq-backdrop");
-      if (bd) bd.style.opacity = "";
-      start = null;
-      if (dy > 140 || velocity > 0.55) dismiss(); // flick or far enough
-    };
-    grip.addEventListener("pointerdown", (e) => {
-      if (e.button) return;
-      start = { y: e.clientY, t: Date.now() };
-      sheet.classList.add("is-dragging");
-      grip.setPointerCapture?.(e.pointerId);
-      grip.addEventListener("pointermove", onMove);
-      grip.addEventListener("pointerup", onUp);
-    });
-  }
-
   // ── Open / dismiss ───────────────────────────────────────────────────────
   const removeAll = () => {
     stopClock();
@@ -601,13 +876,12 @@
     const el = document.createElement("div");
     el.id = "saq-overlay";
     el.innerHTML = `<div class="saq-card" role="alert">
-      <div class="saq-card-row"><span>Couldn't open All Questions</span></div>
+      <div class="saq-card-row"><span>Couldn't open all questions</span></div>
       <div class="saq-msg"></div>
       <div class="saq-card-row"><button class="saq-btn" type="button">Close</button></div>
     </div>`;
     const msg = $(".saq-msg", el);
     msg.textContent = message;
-    msg.style.cssText = "font:400 13px/1.5 system-ui;color:#71717a;word-break:break-word";
     el.querySelector("button").addEventListener("click", () => el.remove());
     document.body.appendChild(el);
   };
@@ -689,7 +963,7 @@
     const b = document.createElement("button");
     b.id = "saq-launcher";
     b.className = "saq-launcher";
-    b.innerHTML = `${ICON.launch}<span>All Questions</span>`;
+    b.innerHTML = `${ICON.launch}<span>Show all questions</span>`;
     b.addEventListener("click", reopen);
     document.body.appendChild(b);
   };
