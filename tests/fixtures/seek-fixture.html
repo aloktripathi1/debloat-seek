@@ -66,7 +66,7 @@
       min-height: 100vh;
     }
 
-    app-bar.course-bar {
+    app-bar.canvas-bar {
       display: block;
       border-bottom: 1px solid var(--color-border-default);
       background: var(--color-background-surface-base);
@@ -415,26 +415,19 @@
     It contains the target elements plus decoys that must not be hidden.
   -->
   <app-root>
-    <app-bar class="course-bar">
+    <app-canvas>
+    <app-bar class="canvas-bar">
       <header class="app-bar">
-        <div class="lead">
-          <app-button label="Overview">
-            <button type="button" aria-label="Overview" class="btn">Overview</button>
-          </app-button>
-          <span class="divider" aria-hidden="true"></span>
-          <div class="heading">
-            <button type="button" class="title">Sep 2026 - AI: Search Methods</button>
-            <span class="page-label">Contents</span>
-          </div>
-        </div>
+        <div class="lead"></div>
 
         <nav class="actions" aria-label="Course actions">
-          <app-button label="Contents">
-            <button type="button" aria-label="Contents" class="btn">Contents</button>
-          </app-button>
-          <app-button label="Grades">
-            <button type="button" aria-label="Grades" class="btn">Grades</button>
-          </app-button>
+          <app-tab-bar id="course-tabs">
+            <div role="tablist">
+              <button type="button" role="tab">Contents</button>
+              <button type="button" role="tab">Grades</button>
+            </div>
+          </app-tab-bar>
+          <span id="course-tabs-divider" class="vertical-divider-solid-light-thin" aria-hidden="true"></span>
           <app-button label="Forum">
             <button type="button" aria-label="Forum" class="btn">Forum</button>
           </app-button>
@@ -449,6 +442,7 @@
         </nav>
       </header>
     </app-bar>
+    </app-canvas>
 
     <main>
       <app-course-outline>
@@ -512,6 +506,44 @@
           </app-course-outline-side-nav>
         </aside>
 
+        <app-sidebar>
+          <nav class="sidebar" aria-label="Course navigation">
+            <div class="sidebar-header">
+              <button type="button" class="back-tile" label="Back to course">
+                <span class="text">
+                  <span class="label">Back to course</span>
+                  <span class="hint">Course overview</span>
+                </span>
+              </button>
+            </div>
+            <span class="divider-solid-light-thin section-divider"></span>
+            <div class="sidebar-content">
+              <button type="button" class="unit-header">
+                <span class="unit-title">Week 1</span>
+                <app-icon class="app-icon unit-done color-success" id="unit-done-icon">✓</app-icon>
+              </button>
+              <button type="button" class="unit-header">
+                <span class="unit-title">Week 2</span>
+                <span class="unit-count" id="unit-count">1/2</span>
+              </button>
+              <button type="button" class="child-row">
+                <span class="child-title">About the Course</span>
+                <app-icon class="app-icon status-icon color-warning" id="progress-icon">◔</app-icon>
+              </button>
+              <button type="button" class="child-row">
+                <span class="child-title">Course Welcome</span>
+                <app-icon class="app-icon status-icon color-success" id="done-icon">✓</app-icon>
+              </button>
+              <button type="button" class="child-row">
+                <span class="child-title">Search Methods</span>
+                <app-icon class="app-icon status-icon color-secondary" id="todo-icon">○</app-icon>
+              </button>
+            </div>
+            <span id="footer-divider" class="divider-solid-light-thin section-divider"></span>
+            <div class="sidebar-footer">Footer</div>
+          </nav>
+        </app-sidebar>
+
         <section class="unit-pane">
           <app-course-unit-view>
             <div class="unit-view">
@@ -524,6 +556,11 @@
                         <h1 class="title">About the Course</h1>
                       </div>
                     </div>
+                  </div>
+                  <div class="title-bar-actions">
+                    <app-lesson-status>
+                      <button type="button" class="lesson-status"><span class="status-label">In Progress</span></button>
+                    </app-lesson-status>
                   </div>
                 </div>
               </app-title-bar>
@@ -592,8 +629,12 @@
       </div>
 
       <section class="decoy-panel" aria-label="Decoy elements">
-        <button id="decoy-overview" type="button" aria-label="Overview">Unrelated Overview</button>
-        <span id="decoy-divider" class="divider" aria-hidden="true"></span>
+        <button id="decoy-back-tile" type="button" class="back-tile" label="Back to course">Unrelated back tile</button>
+        <div id="decoy-sidebar-header" class="sidebar-header">Unrelated sidebar header</div>
+        <span id="decoy-section-divider" class="section-divider"></span>
+        <app-lesson-status id="decoy-lesson-status">Unrelated status</app-lesson-status>
+        <app-icon id="decoy-progress-icon" class="app-icon status-icon color-warning">◔</app-icon>
+        <app-icon id="decoy-unit-done" class="app-icon unit-done color-success">✓</app-icon>
         <nav id="decoy-unit-nav" class="unit-nav" aria-label="Other navigation">Other nav</nav>
         <app-button label="Announcements">
           <button id="decoy-announcements" type="button" aria-label="Announcements, 1">Unrelated announcements</button>
@@ -604,7 +645,7 @@
         <app-button label="Calculator">
           <button id="decoy-calculator" type="button" aria-label="Calculator">Unrelated calculator</button>
         </app-button>
-        <app-bar id="decoy-app-bar">
+        <app-bar id="decoy-app-bar" class="canvas-bar">
           <header class="app-bar">Unrelated header</header>
         </app-bar>
         <aside id="decoy-transcript" class="transcript-panel hidden-mobile">Unrelated transcript</aside>

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>SEEK assessment review fixture</title>
+</head>
+<body>
+  <!--
+    Minimal, privacy-safe DOM fixture of a reviewed assessment in SEEK's
+    current layout (paged view). It keeps only the class names the extension
+    relies on, plus decoys that must not be touched.
+  -->
+  <app-assessments-view>
+    <app-assessment-question-view>
+      <div class="assessment-question-view">
+        <app-assessment-question-paginator>
+          <div class="chips">
+            <button type="button" class="chip correct is-current" aria-label="Question 1">
+              <span class="chip-number">1</span><span class="badge">✓</span>
+            </button>
+            <button type="button" class="chip incorrect" aria-label="Question 2">
+              <span class="chip-number">2</span><span class="badge">✕</span>
+            </button>
+          </div>
+        </app-assessment-question-paginator>
+
+        <div class="cell has-default">
+          <div class="panel answer-panel">
+            <div class="evaluated-answer is-incorrect">
+              <div class="eval-header"><span class="eval-text">Answer is Wrong</span><span>Score: 0 / 1</span></div>
+              <div class="submission-content">
+                <button type="button" class="choice is-wrong" role="radio" aria-checked="true" id="wrong-choice">
+                  <span class="choice-indicator"><span class="radio is-checked"><span class="choice-mark" id="mark"></span></span></span>
+                  <span class="choice-text">Option A</span>
+                  <app-badge class="reveal-badge" id="wrong-badge">Wrong</app-badge>
+                </button>
+                <button type="button" class="choice is-expected" role="radio" aria-checked="false" id="expected-choice">
+                  <span class="choice-indicator"><span class="radio"></span></span>
+                  <span class="choice-text">Option B</span>
+                  <app-badge class="reveal-badge">Expected</app-badge>
+                </button>
+                <button type="button" class="choice is-default" role="radio" aria-checked="false" id="plain-choice">
+                  <span class="choice-indicator"><span class="radio"></span></span>
+                  <span class="choice-text">Option C</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </app-assessment-question-view>
+  </app-assessments-view>
+
+  <section id="decoy-review">
+    <div id="decoy-eval-header" class="eval-header">Unrelated header</div>
+    <span id="decoy-choice-mark" class="choice-mark"></span>
+    <button id="decoy-chip" type="button" class="chip correct"><span class="chip-number">9</span><span class="badge">✓</span></button>
+  </section>
+</body>
+</html>

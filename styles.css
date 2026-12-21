@@ -13,25 +13,13 @@ html[data-seek-unit-nav="on"] nav.unit-nav[aria-label="Previous and next unit"] 
   display: none !important;
 }
 
-/* B. Overview button ----------------------------------------------------- */
+/* B. "Back to course" tile ------------------------------------------------ */
 /*
- * The button itself carries the stable accessible label. The wrapping
- * app-button and the :has() fallback remove the host element as well, avoiding
- * an empty inline gap. Scoped to .lead so no other Overview-like control is hit.
+ * Only the tile and the hairline directly under it. The sidebar has a second
+ * divider above its footer, which must stay.
  */
-html[data-seek-overview="on"] app-bar.course-bar .lead app-button[label="Overview"],
-html[data-seek-overview="on"] app-bar.course-bar .lead button[aria-label="Overview"],
-html[data-seek-overview="on"] app-bar.course-bar .lead app-button:has(> button[aria-label="Overview"]) {
-  display: none !important;
-}
-
-/* C. Target divider ------------------------------------------------------ */
-/*
- * Only the divider that is a direct child of the course-bar .lead container.
- * This is the divider immediately after the Overview button. It deliberately
- * does not match the separate span.divider inside nav.actions[Course actions].
- */
-html[data-seek-divider="on"] app-bar.course-bar .lead > span.divider {
+html[data-seek-back-to-course="on"] app-sidebar nav.sidebar > .sidebar-header,
+html[data-seek-back-to-course="on"] app-sidebar nav.sidebar > .sidebar-header + .section-divider {
   display: none !important;
 }
 
@@ -70,8 +58,38 @@ html[data-seek-calculator="on"] nav.actions[aria-label="Course actions"] > butto
   display: none !important;
 }
 
-/* Optional F. Entire course header bar ----------------------------------- */
-html[data-seek-header="on"] app-bar.course-bar {
+/* Optional E2. Top header bar -------------------------------------------- */
+/*
+ * The bar holds the Contents/Grades tabs, Forum, Calculator, Announcements
+ * and the account button, so hiding it hides all of them together.
+ */
+html[data-seek-top-bar="on"] app-canvas app-bar.canvas-bar {
+  display: none !important;
+}
+
+/* Optional E3. Contents | Grades tabs in the top bar -------------------- */
+/*
+ * Only the tab bar that is a direct child of the course actions, plus the
+ * divider right after it. Lesson and announcement tab bars are left alone.
+ */
+html[data-seek-course-tabs="on"] app-bar.canvas-bar nav.actions[aria-label="Course actions"] > app-tab-bar,
+html[data-seek-course-tabs="on"] app-bar.canvas-bar nav.actions[aria-label="Course actions"] > app-tab-bar + span.vertical-divider-solid-light-thin {
+  display: none !important;
+}
+
+/* F. "In Progress" status dropdown in the lesson title bar --------------- */
+html[data-seek-lesson-status="on"] app-title-bar app-lesson-status {
+  display: none !important;
+}
+
+/* F1. Status icons in the contents sidebar ------------------------------- */
+/*
+ * Lesson rows carry one icon for not started, in progress, or completed.
+ * Completed weeks carry a check beside their title. Counts such as "1/2"
+ * are text and stay.
+ */
+html[data-seek-status-icons="on"] app-sidebar .child-row app-icon.status-icon,
+html[data-seek-status-icons="on"] app-sidebar .unit-header app-icon.unit-done {
   display: none !important;
 }
 
@@ -92,16 +110,16 @@ html[data-seek-objectives="on"] app-lesson-view .tab-bar-wrapper:has([data-seek-
 
 /* Optional H. Assignment answer practice mode --------------------------- */
 /*
- * A reviewed assignment reveals the submitted choice, the expected answer,
- * and green/red correctness styling. The paged view uses `.header`, while the
- * list view (`app-assessment-linear-view`) uses `.eval-header` / `.eval-text`
- * and a per-question `.feedback` block. When this option is on, those
- * review-only markers are hidden or neutralised so the questions and options
- * can be reused for practice. Everything is scoped to the evaluated answer
- * view, so taking an assignment is never affected.
+ * A reviewed assignment reveals the verdict and score, the submitted choice,
+ * the expected answer, and green/red correctness styling. Both the paged and
+ * the list view put the verdict in `.eval-header`, and the list view adds a
+ * per-question `.feedback` block. When this option is on, those review-only
+ * markers are hidden or neutralised so the questions and options can be
+ * reused for practice. Everything is scoped to the evaluated answer view, so
+ * taking an assignment is never affected.
  */
 html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer > .header,
-html[data-seek-answers="on"] app-assessment-question-view .linear-view .evaluated-answer .eval-header,
+html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer .eval-header,
 html[data-seek-answers="on"] app-assessment-question-view .linear-view .evaluated-answer .eval-text,
 html[data-seek-answers="on"] app-assessment-question-view .linear-view .feedback,
 html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer .reveal-badge,
@@ -128,6 +146,7 @@ html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer .cho
 }
 
 /* Remove the selected-answer marker (filled radio or checked checkbox). */
+html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer .choice .choice-mark,
 html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer .choice .radio-dot,
 html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer .choice .checkbox svg {
   display: none !important;
@@ -148,7 +167,22 @@ html[data-seek-answers="on"] app-assessment-question-view .cell.has-warning {
   border-color: var(--color-border-default) !important;
 }
 
-/* Keep question navigation usable but free of correctness colours/icons. */
+/*
+ * Keep question navigation usable but free of correctness colours/icons.
+ * `.chip-number` and `.is-current` are SEEK's current markup; `.circle` and
+ * `.current` are the previous layout's and are kept so both stay covered.
+ */
+html[data-seek-answers="on"] app-assessment-question-view .chip.correct,
+html[data-seek-answers="on"] app-assessment-question-view .chip.incorrect,
+html[data-seek-answers="on"] app-assessment-question-view .chip.partial,
+html[data-seek-answers="on"] app-assessment-question-view .chip.eval-unanswered {
+  color: var(--color-text-default) !important;
+}
+
+html[data-seek-answers="on"] app-assessment-question-view .chip.correct .chip-number,
+html[data-seek-answers="on"] app-assessment-question-view .chip.incorrect .chip-number,
+html[data-seek-answers="on"] app-assessment-question-view .chip.partial .chip-number,
+html[data-seek-answers="on"] app-assessment-question-view .chip.eval-unanswered .chip-number,
 html[data-seek-answers="on"] app-assessment-question-view .chip.correct .circle,
 html[data-seek-answers="on"] app-assessment-question-view .chip.incorrect .circle,
 html[data-seek-answers="on"] app-assessment-question-view .chip.partial .circle,
@@ -157,6 +191,10 @@ html[data-seek-answers="on"] app-assessment-question-view .chip.eval-unanswered 
   color: var(--color-text-default) !important;
 }
 
+html[data-seek-answers="on"] app-assessment-question-view .chip.correct.is-current,
+html[data-seek-answers="on"] app-assessment-question-view .chip.incorrect.is-current,
+html[data-seek-answers="on"] app-assessment-question-view .chip.partial.is-current,
+html[data-seek-answers="on"] app-assessment-question-view .chip.eval-unanswered.is-current,
 html[data-seek-answers="on"] app-assessment-question-view .chip.correct.current,
 html[data-seek-answers="on"] app-assessment-question-view .chip.incorrect.current,
 html[data-seek-answers="on"] app-assessment-question-view .chip.partial.current,
@@ -1089,88 +1127,11 @@ html[data-seek-cleaner="active"] app-assessments-view .test-case-pill:focus-visi
 /* H. Course workspace --------------------------------------------------- */
 /* ----------------------------------------------------------------------- */
 /*
- * The course workspace is a three-part shell: the course bar, the contents
- * sidebar, and the lesson surface. These rules keep the shell quiet so the
- * lesson itself stays the focus. They only use SEEK's semantic classes, so
- * Angular can re-render any part of the workspace without losing the styling.
+ * The course workspace is a two-part shell: the contents sidebar and the
+ * lesson surface. These rules keep the shell quiet so the lesson itself stays
+ * the focus. They only use SEEK's semantic classes, so Angular can re-render
+ * any part of the workspace without losing the styling.
  */
-
-/* Course bar ------------------------------------------------------------- */
-html[data-seek-cleaner="active"] app-bar.course-bar {
-  border-bottom: 1px solid var(--seek-border);
-  background: var(--seek-surface);
-}
-
-html[data-seek-cleaner="active"] app-bar.course-bar .app-bar {
-  gap: var(--seek-space-3);
-  padding: 0 var(--seek-space-4);
-  background: var(--seek-surface);
-}
-
-html[data-seek-cleaner="active"] app-bar.course-bar .heading {
-  gap: var(--seek-space-2);
-}
-
-html[data-seek-cleaner="active"] app-bar.course-bar .title {
-  padding: 0 var(--seek-space-2);
-  border-radius: var(--seek-radius-sm);
-  font-size: var(--seek-text-md);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  transition: background-color var(--seek-duration-fast) var(--seek-ease);
-}
-
-html[data-seek-cleaner="active"] app-bar.course-bar .title:hover {
-  background: var(--seek-surface-subtle);
-}
-
-html[data-seek-cleaner="active"] app-bar.course-bar .page-label {
-  color: var(--seek-text-subtle);
-  font-size: var(--seek-text-sm);
-  letter-spacing: 0.01em;
-}
-
-html[data-seek-cleaner="active"] app-bar.course-bar nav.actions {
-  gap: 2px;
-}
-
-html[data-seek-cleaner="active"] app-bar.course-bar nav.actions .btn,
-html[data-seek-cleaner="active"] app-bar.course-bar .lead .btn {
-  min-height: 3.2rem;
-  padding: 0 var(--seek-space-2);
-  border-color: transparent;
-  border-radius: var(--seek-radius-sm);
-  background: transparent;
-  color: var(--seek-text-muted);
-  font-size: var(--seek-text-sm);
-  font-weight: 500;
-  transition:
-    background-color var(--seek-duration-fast) var(--seek-ease),
-    color var(--seek-duration-fast) var(--seek-ease);
-}
-
-html[data-seek-cleaner="active"] app-bar.course-bar nav.actions .btn:hover,
-html[data-seek-cleaner="active"] app-bar.course-bar .lead .btn:hover {
-  background: var(--seek-surface-subtle);
-  color: var(--seek-text);
-}
-
-html[data-seek-cleaner="active"] app-bar.course-bar .profile {
-  border-color: var(--seek-border);
-  background: var(--seek-surface-subtle);
-  color: var(--seek-text-muted);
-  font-size: var(--seek-text-xs);
-  transition:
-    border-color var(--seek-duration-fast) var(--seek-ease),
-    background-color var(--seek-duration-fast) var(--seek-ease),
-    color var(--seek-duration-fast) var(--seek-ease);
-}
-
-html[data-seek-cleaner="active"] app-bar.course-bar .profile:hover {
-  border-color: var(--seek-border-strong);
-  background: var(--seek-surface-strong);
-  color: var(--seek-text);
-}
 
 /* Contents sidebar ------------------------------------------------------- */
 html[data-seek-cleaner="active"] app-course-outline .outline-layout {
@@ -1747,4 +1708,487 @@ html[data-seek-theme="black"]:root {
 
   --scrollbar-thumb-color: #2a3446;
   --scrollbar-thumb-hover-color: #3b4a63;
+}
+
+/* ----------------------------------------------------------------------- */
+/* J. Polish layer ------------------------------------------------------- */
+/* ----------------------------------------------------------------------- */
+/*
+ * Final refinements: softer depth, calmer chrome, consistent hover and press
+ * feedback. Kept last so it can tune the rules above without editing them.
+ */
+
+html[data-seek-cleaner="active"] {
+  --seek-shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --seek-shadow-md: 0 10px 28px -14px rgba(16, 24, 40, 0.22), 0 2px 6px -2px rgba(16, 24, 40, 0.06);
+  --seek-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-seek-cleaner="active"][data-seek-theme="dark"],
+html[data-seek-cleaner="active"][data-seek-theme="black"] {
+  --seek-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --seek-shadow-md: 0 12px 30px -14px rgba(0, 0, 0, 0.7), 0 2px 6px -2px rgba(0, 0, 0, 0.4);
+}
+
+html[data-seek-cleaner="active"] ::selection {
+  background: color-mix(in srgb, var(--seek-accent) 24%, transparent);
+}
+
+html[data-seek-cleaner="active"] .overview-page,
+html[data-seek-cleaner="active"] .outline-nav,
+html[data-seek-cleaner="active"] .content-column,
+html[data-seek-cleaner="active"] .unit-body {
+  scroll-behavior: smooth;
+}
+
+/* Buttons: tactile press. */
+html[data-seek-cleaner="active"] .btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* Overview header ---------------------------------------------------------- */
+html[data-seek-cleaner="active"] app-course-overview .overview-card,
+html[data-seek-cleaner="active"] app-course-overview .widget {
+  border-color: var(--seek-border-subtle) !important;
+  border-radius: var(--seek-radius-xl) !important;
+  box-shadow: var(--seek-shadow-sm);
+}
+
+html[data-seek-cleaner="active"] app-course-overview .overview-card .course-header {
+  border-bottom-color: var(--seek-border-subtle) !important;
+}
+
+html[data-seek-cleaner="active"] app-course-overview .overview-card .stats {
+  border-top-color: var(--seek-border-subtle) !important;
+  background: var(--seek-surface-subtle);
+  border-radius: 0 0 var(--seek-radius-xl) var(--seek-radius-xl);
+}
+
+html[data-seek-cleaner="active"] app-course-overview .overview-card .course-title {
+  font-size: 2.6rem !important;
+  letter-spacing: -0.025em;
+}
+
+html[data-seek-cleaner="active"] app-course-overview .overview-card .continue-learning .btn {
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+  transition:
+    background-color var(--seek-duration-fast) var(--seek-ease),
+    transform var(--seek-duration-fast) var(--seek-ease),
+    box-shadow var(--seek-duration) var(--seek-ease) !important;
+}
+
+html[data-seek-cleaner="active"] app-course-overview .overview-card .continue-learning .btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--seek-accent) 70%, transparent) !important;
+}
+
+html[data-seek-cleaner="active"] app-course-overview .overview-card .progress-bar,
+html[data-seek-cleaner="active"] app-course-overview .module-progress {
+  overflow: hidden;
+}
+
+html[data-seek-cleaner="active"] app-course-overview .overview-card .progress-bar::-webkit-progress-value,
+html[data-seek-cleaner="active"] app-course-overview .module-progress::-webkit-progress-value {
+  transition: width 600ms var(--seek-ease-out);
+}
+
+/* Module cards ------------------------------------------------------------- */
+html[data-seek-cleaner="active"] app-course-overview .module-card {
+  border-color: var(--seek-border-subtle) !important;
+  border-radius: var(--seek-radius-lg) !important;
+  box-shadow: none;
+  transition:
+    border-color var(--seek-duration) var(--seek-ease-out),
+    box-shadow var(--seek-duration-slow) var(--seek-ease-out),
+    transform var(--seek-duration-slow) var(--seek-ease-out);
+}
+
+html[data-seek-cleaner="active"] app-course-overview .module-card:hover {
+  border-color: color-mix(in srgb, var(--seek-accent) 28%, var(--seek-border)) !important;
+  box-shadow: var(--seek-shadow-md);
+  transform: translateY(-2px);
+}
+
+html[data-seek-cleaner="active"] app-course-overview .module-card:active {
+  transform: translateY(0);
+  box-shadow: var(--seek-shadow-sm);
+}
+
+html[data-seek-cleaner="active"] app-course-overview .module-chevron {
+  width: 1.8rem;
+  height: 1.8rem;
+  opacity: 0.45;
+  transition:
+    transform var(--seek-duration-slow) var(--seek-ease-out),
+    opacity var(--seek-duration) var(--seek-ease),
+    color var(--seek-duration) var(--seek-ease) !important;
+}
+
+html[data-seek-cleaner="active"] app-course-overview .module-card:hover .module-chevron {
+  opacity: 1;
+  transform: translateX(3px);
+}
+
+/* Lessons-only / not-started status is noise: keep it as plain muted text. */
+html[data-seek-cleaner="active"] app-course-overview .module-status[data-status="lessons-only"],
+html[data-seek-cleaner="active"] app-course-overview .module-status[data-status="not-started"] {
+  padding: 0 !important;
+  border-color: transparent !important;
+  font-weight: 500 !important;
+}
+
+html[data-seek-cleaner="active"] app-course-overview .module-status[data-status="complete"] {
+  border-color: color-mix(in srgb, var(--seek-success) 30%, transparent) !important;
+  background: color-mix(in srgb, var(--seek-success) 10%, transparent) !important;
+  color: var(--seek-success) !important;
+}
+
+html[data-seek-cleaner="active"] app-course-overview .module-status[data-status="in-progress"] {
+  border-color: color-mix(in srgb, var(--seek-accent) 28%, transparent) !important;
+  background: color-mix(in srgb, var(--seek-accent) 8%, transparent) !important;
+  color: var(--seek-text) !important;
+}
+
+/* Completed modules fill green; in-progress stays accent. */
+html[data-seek-cleaner="active"] app-course-overview .module-card:has(.module-status[data-status="complete"]) .module-progress::-webkit-progress-value {
+  background: var(--seek-success) !important;
+}
+
+html[data-seek-cleaner="active"] app-course-overview .module-card:has(.module-status[data-status="complete"]) .module-progress::-moz-progress-bar {
+  background: var(--seek-success) !important;
+}
+
+html[data-seek-cleaner="active"] app-course-overview .module-progress {
+  height: 0.5rem !important;
+}
+
+/* Deadlines widget */
+html[data-seek-cleaner="active"] app-course-overview .widget-header {
+  border-bottom-color: var(--seek-border-subtle) !important;
+}
+
+/* Contents sidebar --------------------------------------------------------- */
+html[data-seek-cleaner="active"] app-course-outline .outline-pane {
+  border-right-color: var(--seek-border-subtle);
+}
+
+html[data-seek-cleaner="active"] app-course-outline .outline-header {
+  border-bottom-color: var(--seek-border-subtle);
+}
+
+html[data-seek-cleaner="active"] app-course-outline .unit-header {
+  border-radius: var(--seek-radius-md);
+}
+
+html[data-seek-cleaner="active"] app-course-outline .unit-chevron {
+  transition: transform var(--seek-duration) var(--seek-ease-out);
+}
+
+html[data-seek-cleaner="active"] app-course-outline .child-row {
+  position: relative;
+  border-radius: var(--seek-radius-md);
+}
+
+/* Selected lesson gets a slim accent marker rather than only a tint. */
+html[data-seek-cleaner="active"] app-course-outline .child-row.selected {
+  background: color-mix(in srgb, var(--seek-accent) 8%, transparent);
+}
+
+html[data-seek-cleaner="active"] app-course-outline .child-row.selected::before {
+  content: "";
+  position: absolute;
+  top: 22%;
+  bottom: 22%;
+  left: 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--seek-accent);
+}
+
+html[data-seek-cleaner="active"] app-course-outline .unit-nav-button {
+  border-radius: var(--seek-radius-md);
+  box-shadow: var(--seek-shadow-sm);
+  transition:
+    border-color var(--seek-duration-fast) var(--seek-ease),
+    background-color var(--seek-duration-fast) var(--seek-ease),
+    transform var(--seek-duration) var(--seek-ease-out),
+    box-shadow var(--seek-duration) var(--seek-ease-out);
+}
+
+html[data-seek-cleaner="active"] app-course-outline .unit-nav-button:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--seek-shadow-md);
+}
+
+html[data-seek-cleaner="active"] app-course-outline .unit-nav-button:active {
+  transform: translateY(0);
+}
+
+/* Lesson surface ----------------------------------------------------------- */
+html[data-seek-cleaner="active"] app-course-unit-view .title-bar {
+  border-bottom-color: var(--seek-border-subtle);
+}
+
+html[data-seek-cleaner="active"] app-lesson-view .tab-bar-wrapper.reverse-filled {
+  border-color: var(--seek-border-subtle);
+}
+
+html[data-seek-cleaner="active"] app-lesson-view .tab-bar-wrapper.reverse-filled .tab-slider {
+  border-color: var(--seek-border);
+  box-shadow: var(--seek-shadow-sm);
+  transition:
+    left var(--seek-duration-slow) var(--seek-ease-out),
+    width var(--seek-duration-slow) var(--seek-ease-out),
+    transform var(--seek-duration-slow) var(--seek-ease-out);
+}
+
+html[data-seek-cleaner="active"] app-lesson-view .objectives,
+html[data-seek-cleaner="active"] app-lesson-view .objectives-full {
+  border: 1px solid var(--seek-border-subtle);
+  border-radius: var(--seek-radius-lg);
+}
+
+html[data-seek-cleaner="active"] app-lesson-view .transcript-panel {
+  border-color: var(--seek-border-subtle);
+  border-radius: var(--seek-radius-lg);
+  overflow: hidden;
+  box-shadow: var(--seek-shadow-sm);
+}
+
+html[data-seek-cleaner="active"] app-lesson-view .transcript-panel .cue {
+  border-radius: var(--seek-radius-md);
+}
+
+/* Assessments -------------------------------------------------------------- */
+html[data-seek-cleaner="active"] app-assessments-view .assessment-instructions,
+html[data-seek-cleaner="active"] app-assessments-view .submission-overview {
+  border-color: var(--seek-border-subtle) !important;
+  border-radius: var(--seek-radius-xl) !important;
+}
+
+/* Panels slide in with a softer shadow. */
+html[data-seek-cleaner="active"] .account-panel,
+html[data-seek-cleaner="active"] .announcements-panel {
+  border-left-color: var(--seek-border-subtle) !important;
+}
+
+/* ----------------------------------------------------------------------- */
+/* K. Borderless surfaces and alignment ---------------------------------- */
+/* ----------------------------------------------------------------------- */
+/*
+ * Surfaces are separated by tone and soft shadow, not lines. Content inside
+ * cards shares one inset (--seek-inset) so every left edge lines up.
+ */
+
+html[data-seek-cleaner="active"] {
+  --seek-inset: 2.4rem;
+  --seek-shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 16px -8px rgba(16, 24, 40, 0.10);
+}
+
+html[data-seek-cleaner="active"][data-seek-theme="dark"],
+html[data-seek-cleaner="active"][data-seek-theme="black"] {
+  --seek-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px -10px rgba(0, 0, 0, 0.6);
+}
+
+/* Cards and panels: no outlines. */
+html[data-seek-cleaner="active"] app-course-overview .overview-card,
+html[data-seek-cleaner="active"] app-course-overview .widget,
+html[data-seek-cleaner="active"] app-course-overview .module-card,
+html[data-seek-cleaner="active"] app-assessments-view .assessment-instructions,
+html[data-seek-cleaner="active"] app-assessments-view .submission-overview,
+html[data-seek-cleaner="active"] app-assessments-view .submission-toolbar,
+html[data-seek-cleaner="active"] app-lesson-view .transcript-panel,
+html[data-seek-cleaner="active"] app-lesson-view .objectives,
+html[data-seek-cleaner="active"] app-lesson-view .objectives-full {
+  border: 0 !important;
+}
+
+html[data-seek-cleaner="active"] app-course-overview .overview-card,
+html[data-seek-cleaner="active"] app-course-overview .widget,
+html[data-seek-cleaner="active"] app-course-overview .module-card {
+  box-shadow: var(--seek-shadow-card);
+}
+
+html[data-seek-cleaner="active"] app-course-overview .module-card:hover {
+  border: 0 !important;
+  box-shadow: var(--seek-shadow-md);
+}
+
+html[data-seek-cleaner="active"] app-lesson-view .transcript-panel {
+  background: var(--seek-surface-subtle);
+  box-shadow: none;
+}
+
+html[data-seek-cleaner="active"] app-lesson-view .transcript-panel .panel-header {
+  border-bottom: 0;
+  background: transparent;
+}
+
+html[data-seek-cleaner="active"] app-lesson-view .objectives,
+html[data-seek-cleaner="active"] app-lesson-view .objectives-full {
+  background: var(--seek-surface-subtle);
+}
+
+/* Internal dividers become spacing / tone. */
+html[data-seek-cleaner="active"] app-course-overview .overview-card .course-header,
+html[data-seek-cleaner="active"] app-course-overview .overview-card .stats,
+html[data-seek-cleaner="active"] app-course-overview .widget-header,
+html[data-seek-cleaner="active"] app-course-unit-view .title-bar,
+html[data-seek-cleaner="active"] app-course-unit-view .mobile-header,
+html[data-seek-cleaner="active"] app-course-outline .outline-header,
+html[data-seek-cleaner="active"] app-course-outline nav.unit-nav,
+html[data-seek-cleaner="active"] .account-panel .panel-header,
+html[data-seek-cleaner="active"] .announcements-panel .panel-header {
+  border: 0 !important;
+}
+
+html[data-seek-cleaner="active"] app-course-overview .overview-card .stats {
+  background: var(--seek-surface-subtle);
+}
+
+/* Chrome: sidebar and panels separate by tone and a soft shadow. */
+html[data-seek-cleaner="active"] app-course-outline .outline-pane {
+  border-right: 0;
+  background: var(--seek-surface-subtle);
+}
+
+html[data-seek-cleaner="active"] app-course-outline .outline-layout {
+  background: var(--seek-surface-subtle);
+}
+
+html[data-seek-cleaner="active"] app-course-outline .outline-layout.is-outline-collapsed .outline-pane {
+  background: var(--seek-surface-subtle);
+}
+
+html[data-seek-cleaner="active"] app-course-outline nav.unit-nav {
+  background: transparent;
+}
+
+html[data-seek-cleaner="active"] .account-panel,
+html[data-seek-cleaner="active"] .announcements-panel {
+  border: 0 !important;
+}
+
+/* Controls: filled, not outlined. */
+html[data-seek-cleaner="active"] .select-trigger {
+  border-color: transparent !important;
+  background: var(--seek-surface-strong) !important;
+}
+
+html[data-seek-cleaner="active"] .select-trigger:hover:not(:disabled) {
+  border-color: transparent !important;
+  background: color-mix(in srgb, var(--seek-surface-strong) 82%, var(--seek-text)) !important;
+}
+
+html[data-seek-cleaner="active"] app-course-overview .overview-card .pill,
+html[data-seek-cleaner="active"] app-course-overview .module-status {
+  border-color: transparent !important;
+  background: var(--seek-surface-strong) !important;
+}
+
+html[data-seek-cleaner="active"] app-course-overview .overview-card .pill {
+  background: var(--seek-surface-strong) !important;
+}
+
+html[data-seek-cleaner="active"] app-course-overview .module-status[data-status="lessons-only"],
+html[data-seek-cleaner="active"] app-course-overview .module-status[data-status="not-started"] {
+  background: transparent !important;
+}
+
+html[data-seek-cleaner="active"] app-course-overview .module-status[data-status="complete"] {
+  border-color: transparent !important;
+  background: color-mix(in srgb, var(--seek-success) 12%, transparent) !important;
+}
+
+html[data-seek-cleaner="active"] app-course-overview .module-status[data-status="in-progress"] {
+  border-color: transparent !important;
+  background: color-mix(in srgb, var(--seek-accent) 10%, transparent) !important;
+}
+
+html[data-seek-cleaner="active"] app-course-outline .unit-nav-button {
+  border-color: transparent;
+  background: var(--seek-surface);
+}
+
+html[data-seek-cleaner="active"] app-course-outline .unit-nav-button.is-next {
+  background: var(--seek-accent);
+}
+
+html[data-seek-cleaner="active"] app-lesson-view .tab-bar-wrapper.reverse-filled {
+  border: 0;
+  background: var(--seek-surface-strong);
+}
+
+html[data-seek-cleaner="active"] app-lesson-view .tab-bar-wrapper.reverse-filled .tab-slider {
+  border: 0;
+  background: var(--seek-surface);
+}
+
+html[data-seek-cleaner="active"] .theme-menu.is-inline,
+html[data-seek-cleaner="active"] .announcements-panel .filter-tabs {
+  border: 0 !important;
+  background: var(--seek-surface-strong) !important;
+}
+
+html[data-seek-cleaner="active"] .theme-menu.is-inline .option.selected,
+html[data-seek-cleaner="active"] .announcements-panel .filter-tab.active {
+  background: var(--seek-surface) !important;
+}
+
+/* Alignment: one inset for card content, headers and the module list. */
+html[data-seek-cleaner="active"] app-course-overview .overview-card .course-header,
+html[data-seek-cleaner="active"] app-course-overview .overview-card .stats,
+html[data-seek-cleaner="active"] app-course-overview .description {
+  padding-right: var(--seek-inset) !important;
+  padding-left: var(--seek-inset) !important;
+}
+
+html[data-seek-cleaner="active"] app-course-overview .overview-card .course-header {
+  align-items: center;
+  padding-top: var(--seek-space-5) !important;
+  padding-bottom: var(--seek-space-4) !important;
+}
+
+html[data-seek-cleaner="active"] app-course-overview .overview-card .stats {
+  align-items: center;
+}
+
+html[data-seek-cleaner="active"] app-course-overview .module-card {
+  padding: var(--seek-space-4) var(--seek-inset) !important;
+}
+
+html[data-seek-cleaner="active"] app-course-overview .modules-header {
+  padding: 0 var(--seek-inset) !important;
+  align-items: center;
+}
+
+html[data-seek-cleaner="active"] app-course-overview .modules-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--seek-space-2);
+}
+
+html[data-seek-cleaner="active"] app-course-overview .module-head {
+  align-items: center;
+}
+
+html[data-seek-cleaner="active"] app-course-overview .widget-header,
+html[data-seek-cleaner="active"] app-course-overview .widget-body {
+  padding-right: var(--seek-space-4) !important;
+  padding-left: var(--seek-space-4) !important;
+}
+
+html[data-seek-cleaner="active"] app-course-unit-view .title-bar {
+  padding-right: var(--seek-space-5);
+  padding-left: var(--seek-space-5);
+}
+
+@media (max-width: 767.98px) {
+  html[data-seek-cleaner="active"] {
+    --seek-inset: 1.6rem;
+  }
+}
+
+html[data-seek-cleaner="active"] app-lesson-view .transcript-panel :not(.cue):not(.select-trigger) {
+  border-color: transparent !important;
 }

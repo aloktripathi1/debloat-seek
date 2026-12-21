@@ -13,29 +13,33 @@
 
   const DEFAULT_SETTINGS = Object.freeze({
     unitNav: true,
-    overview: true,
-    divider: true,
-    header: false,
+    backToCourse: true,
+    header: true,
+    courseTabs: true,
     transcript: false,
     answers: false,
     objectives: false,
     announcements: false,
     forum: false,
     calculator: false,
+    lessonStatus: true,
+    statusIcons: true,
     theme: 'system'
   });
 
   const BOOLEAN_SETTING_KEYS = Object.freeze([
     'unitNav',
-    'overview',
-    'divider',
+    'backToCourse',
     'header',
+    'courseTabs',
     'transcript',
     'answers',
     'objectives',
     'announcements',
     'forum',
-    'calculator'
+    'calculator',
+    'lessonStatus',
+    'statusIcons'
   ]);
 
   const THEME_VALUES = Object.freeze(['system', 'light', 'dark', 'black']);

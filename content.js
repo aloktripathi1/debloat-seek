@@ -28,15 +28,17 @@
 
   const FEATURE_ATTRIBUTES = Object.freeze({
     unitNav: 'data-seek-unit-nav',
-    overview: 'data-seek-overview',
-    divider: 'data-seek-divider',
-    header: 'data-seek-header',
+    backToCourse: 'data-seek-back-to-course',
+    header: 'data-seek-top-bar',
+    courseTabs: 'data-seek-course-tabs',
     transcript: 'data-seek-transcript',
     answers: 'data-seek-answers',
     objectives: 'data-seek-objectives',
     announcements: 'data-seek-announcements',
     forum: 'data-seek-forum',
-    calculator: 'data-seek-calculator'
+    calculator: 'data-seek-calculator',
+    lessonStatus: 'data-seek-lesson-status',
+    statusIcons: 'data-seek-status-icons'
   });
 
   const SEEK_THEME_ATTRIBUTE = 'data-theme';

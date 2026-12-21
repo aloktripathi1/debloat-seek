@@ -115,15 +115,17 @@ def check_popup():
     keys = [element.get("data-setting") for element in inputs]
 
     check(keys == [
-        "unitNav", "overview", "divider",
-        "header", "transcript", "answers", "objectives", "announcements", "forum", "calculator"
-    ], "Ten independent settings are present in the expected order")
+        "answers", "unitNav", "backToCourse", "header", "courseTabs", "lessonStatus", "statusIcons",
+        "transcript", "objectives", "announcements", "forum", "calculator"
+    ], "Twelve independent settings are present in the expected order")
 
     show_all = soup.select_one("#show-all-questions")
     check(show_all is not None and "Show all questions" in show_all.get_text(" "),
           "Show-all-questions action is present")
 
-    default_keys = {"unitNav", "overview", "divider"}
+    check(soup.select_one("#insert-answers") is None, "Insert-answers action is not offered")
+
+    default_keys = {"unitNav", "backToCourse", "header", "courseTabs", "lessonStatus", "statusIcons"}
     for element in inputs:
         key = element.get("data-setting")
         checked = element.has_attr("checked")
@@ -151,7 +153,7 @@ def check_popup():
     check(soup.select_one("#restore-defaults") is not None, "Restore defaults control is present")
     check(soup.select_one("#status[role='status'][aria-live='polite']") is not None,
           "Accessible live status message is present")
-    check(len(soup.select("label.setting-row")) == 10, "Every setting has a clickable label row")
+    check(len(soup.select("label.setting-row")) == 12, "Every setting has a clickable label row")
     source_link = soup.select_one(f"a.source-link[href='{SOURCE_URL}']")
     check(source_link is not None, "Popup links to the public source repository")
     check(source_link is not None and source_link.get("target") == "_blank",
@@ -218,8 +220,8 @@ def check_css():
 
     check(css.count("{") == css.count("}"), "CSS braces are balanced")
     check(css.count('html[data-seek-unit-nav="on"]') == 1, "Unit navigation is gated by its own state")
-    check(css.count('html[data-seek-overview="on"]') == 3, "Overview selectors are gated by their own state")
-    check(css.count('html[data-seek-divider="on"]') == 1, "Divider is gated by its own state")
+    check(css.count('html[data-seek-back-to-course="on"]') == 2,
+          "Back-to-course selectors are gated by their own state")
     check(css.count('html[data-seek-transcript="on"]') == 2, "Transcript selectors are gated by their own state")
     check(css.count('html[data-seek-objectives="on"]') == 4,
           "Objectives selectors are gated by their own state")
@@ -232,8 +234,11 @@ def check_css():
     check(css.count('html[data-seek-forum="on"]') == 3, "Forum selectors are gated by their own state")
     check(css.count('html[data-seek-calculator="on"]') == 3,
           "Calculator selectors are gated by their own state")
-    check(css.count('html[data-seek-header="on"]') == 1,
-          "Course header is gated by its own state")
+    check(css.count('html[data-seek-top-bar="on"]') == 1, "Top header bar is gated by its own state")
+    check(css.count('html[data-seek-course-tabs="on"]') == 2, "Contents/Grades tabs are gated by their own state")
+    check(css.count('html[data-seek-status-icons="on"]') == 2, "Sidebar status icons are gated by their own state")
+    check(css.count('html[data-seek-lesson-status="on"]') == 1,
+          "Lesson status is gated by its own state")
     check(css.count('html[data-seek-answers="on"]') >= 20,
           "Assignment answer hiding is gated by its own state")
     check("app-assessment-question-view .evaluated-answer" in css,
@@ -242,12 +247,16 @@ def check_css():
           "Assignment answer hiding covers revealed and expected answers")
     check(".choice.is-correct" in css and ".choice.is-wrong" in css,
           "Assignment answer hiding neutralises correct and wrong choices")
+    check(".evaluated-answer .eval-header" in css and ".choice .choice-mark" in css,
+          "Assignment answer hiding covers the verdict header and submitted-choice marker")
+    check(".chip.correct .chip-number" in css and ".chip.correct.is-current" in css,
+          "Assignment answer hiding neutralises the question chips")
     check("data-seek-answers" in read("content.js"),
           "Content script exposes the assignment answer state")
-    check("app-bar.course-bar .lead > span.divider" in css,
-          "Divider selector is scoped to the course-bar lead container")
-    check("app-bar.course-bar" in css,
-          "Course header selector targets the course bar host")
+    check("app-sidebar nav.sidebar > .sidebar-header" in css,
+          "Back-to-course selector is scoped to the course navigation sidebar")
+    check("course-bar" not in css,
+          "Stylesheet no longer targets the retired course-bar host")
     check('aria-label^="Announcements"' in css,
           "Announcements label fallback uses a stable prefix, not a hardcoded count")
     check("display: none !important;" in css, "Targets are hidden through CSS rather than deletion")
@@ -303,7 +312,7 @@ def check_readme():
         "Objectives",
         "GitHub",
         "Assignment",
-        "Course header bar",
+        "Back to course",
         "Black",
         "System"
     ]
