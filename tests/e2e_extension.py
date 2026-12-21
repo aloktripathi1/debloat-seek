@@ -35,15 +35,17 @@ STORAGE_KEY = "debloatSeek.settings.v1"
 
 DEFAULT_SETTINGS = {
     "unitNav": True,
-    "overview": True,
-    "divider": True,
-    "header": False,
+    "backToCourse": True,
+    "header": True,
+    "courseTabs": True,
     "transcript": False,
     "answers": False,
     "objectives": False,
     "announcements": False,
     "forum": False,
     "calculator": False,
+    "lessonStatus": True,
+    "statusIcons": True,
     "theme": "system"
 }
 
@@ -53,22 +55,24 @@ BOOLEAN_SETTINGS = {
 
 ATTRIBUTES = {
     "unitNav": "data-seek-unit-nav",
-    "overview": "data-seek-overview",
-    "divider": "data-seek-divider",
-    "header": "data-seek-header",
+    "backToCourse": "data-seek-back-to-course",
+    "header": "data-seek-top-bar",
+    "courseTabs": "data-seek-course-tabs",
     "transcript": "data-seek-transcript",
     "answers": "data-seek-answers",
     "objectives": "data-seek-objectives",
     "announcements": "data-seek-announcements",
     "forum": "data-seek-forum",
-    "calculator": "data-seek-calculator"
+    "calculator": "data-seek-calculator",
+    "lessonStatus": "data-seek-lesson-status",
+    "statusIcons": "data-seek-status-icons",
 }
 
 TARGETS = {
     "unitNav": 'nav.unit-nav[aria-label="Previous and next unit"]',
-    "overview": '.lead button[aria-label="Overview"]',
-    "overviewHost": '.lead app-button[label="Overview"]',
-    "divider": '.lead > span.divider',
+    "backToCourse": 'app-sidebar nav.sidebar > .sidebar-header',
+    "backToCourseDivider": 'app-sidebar nav.sidebar > .sidebar-header + .section-divider',
+    "sidebarFooterDivider": '#footer-divider',
     "transcript": 'app-lesson-view aside.transcript-panel',
     "objectives": 'app-lesson-view .objectives',
     "objectivesTab": 'app-lesson-view [data-seek-objectives-tab]',
@@ -76,7 +80,10 @@ TARGETS = {
     "announcements": 'nav.actions app-button[data-announcements-trigger]',
     "forum": 'nav.actions app-button[label="Forum"]',
     "calculator": 'nav.actions app-button[label="Calculator"]',
-    "header": 'app-bar.course-bar'
+    "header": 'app-canvas app-bar.canvas-bar',
+    "courseTabs": 'nav.actions > app-tab-bar',
+    "courseTabsDivider": 'nav.actions > app-tab-bar + span.vertical-divider-solid-light-thin',
+    "lessonStatus": 'app-title-bar app-lesson-status',
 }
 
 failures = []
@@ -228,24 +235,37 @@ def check_default_page(page, theme="system"):
           f"page surface matches {resolved_theme} theme")
 
     check_hidden(page, TARGETS["unitNav"], True, "unit navigation")
-    check_hidden(page, TARGETS["overview"], True, "Overview button")
-    check_hidden(page, TARGETS["overviewHost"], True, "Overview component host")
-    check_hidden(page, TARGETS["divider"], True, "course-bar divider")
+    check_hidden(page, TARGETS["backToCourse"], True, "Back to course tile")
+    check_hidden(page, TARGETS["backToCourseDivider"], True, "Back to course divider")
+    check_hidden(page, "nav.sidebar .sidebar-content", False, "sidebar contents list")
+    check_hidden(page, TARGETS["sidebarFooterDivider"], False, "divider above the sidebar footer")
     check_hidden(page, TARGETS["transcript"], False, "transcript panel")
     check_hidden(page, TARGETS["announcements"], False, "announcements trigger")
     check_hidden(page, TARGETS["forum"], False, "forum trigger")
     check_hidden(page, TARGETS["calculator"], False, "calculator trigger")
-    check_hidden(page, TARGETS["header"], False, "course header bar")
+    check_hidden(page, TARGETS["header"], True, "top header bar")
+    check_hidden(page, TARGETS["courseTabs"], True, "Contents | Grades tabs")
+    check_hidden(page, TARGETS["courseTabsDivider"], True, "divider after the Contents | Grades tabs")
+    check_hidden(page, "app-lesson-view app-tab-bar", False, "lesson tab bar")
+    check_hidden(page, TARGETS["lessonStatus"], True, "lesson status dropdown")
+    check_hidden(page, "#progress-icon", True, "in-progress sidebar icon")
+    check_hidden(page, "#done-icon", True, "completed sidebar icon")
+    check_hidden(page, "#todo-icon", True, "not-started sidebar icon")
+    check_hidden(page, "#unit-done-icon", True, "completed-week sidebar icon")
+    check_hidden(page, "#unit-count", False, "week progress count")
 
     # These must never be caught by the scoped selectors.
     check_hidden(page, "nav.actions > span.divider", False, "course-actions divider decoy")
-    check_hidden(page, "#decoy-overview", False, "unrelated Overview button")
-    check_hidden(page, "#decoy-divider", False, "unrelated divider")
+    check_hidden(page, "#decoy-app-bar", False, "unrelated app bar")
+    check_hidden(page, "#decoy-back-tile", False, "unrelated back tile")
+    check_hidden(page, "#decoy-sidebar-header", False, "unrelated sidebar header")
+    check_hidden(page, "#decoy-section-divider", False, "unrelated section divider")
+    check_hidden(page, "#decoy-lesson-status", False, "unrelated lesson status")
+    check_hidden(page, "#decoy-progress-icon", False, "unrelated in-progress icon")
     check_hidden(page, "#decoy-unit-nav", False, "unrelated unit navigation")
     check_hidden(page, "#decoy-announcements", False, "unrelated announcements button")
     check_hidden(page, "#decoy-forum", False, "unrelated forum button")
     check_hidden(page, "#decoy-calculator", False, "unrelated calculator button")
-    check_hidden(page, "#decoy-app-bar", False, "unrelated app bar")
     check_hidden(page, "#decoy-transcript", False, "unrelated transcript panel")
     check_hidden(page, 'button[aria-label="Close announcements"]', False, "announcements panel close button")
 
@@ -903,13 +923,13 @@ def main():
                     """() => {
                         const selectors = [
                             'nav.unit-nav[aria-label="Previous and next unit"]',
-                            '.lead app-button[label="Overview"]',
-                            '.lead > span.divider',
+                            'app-sidebar nav.sidebar > .sidebar-header',
                             'app-lesson-view aside.transcript-panel',
                             'nav.actions app-button[data-announcements-trigger]',
                             'nav.actions app-button[label="Forum"]',
                             'nav.actions app-button[label="Calculator"]',
-                            'app-bar.course-bar'
+                            'app-title-bar app-lesson-status',
+                            'app-canvas app-bar.canvas-bar'
                         ];
 
                         for (const selector of selectors) {
@@ -936,8 +956,8 @@ def main():
                 )
 
                 check(get_popup_states(popup) == BOOLEAN_SETTINGS, "popup starts with safe boolean defaults")
-                check(popup.locator("#summary").inner_text() == "3 on · 7 off",
-                      "popup summary reports three on and seven off")
+                check(popup.locator("#summary").inner_text() == "6 on · 6 off",
+                      "popup summary reports six on and six off")
                 check(popup.locator("a.source-link").get_attribute("href")
                       == "https://github.com/aloktripathi1/debloat-seek",
                       "popup links to the public source repository")
@@ -1012,22 +1032,47 @@ def main():
                 check_hidden(page, 'nav.actions app-button:has(button[aria-label^="Announcements"])', True,
                              "announcements badge variant with a changed count")
 
-                print("\nCalculator and course header toggles")
+                print("\nCalculator and lesson status toggles")
                 set_toggle(popup, page, "calculator", True)
                 check_hidden(page, TARGETS["calculator"], True, "calculator after enabling")
-                check_hidden(page, TARGETS["header"], False, "course header unaffected by calculator")
+                check_hidden(page, TARGETS["lessonStatus"], True, "lesson status unaffected by calculator")
                 check_hidden(page, TARGETS["forum"], False, "forum unaffected by calculator")
                 check_hidden(page, "#decoy-calculator", False, "unrelated calculator button")
 
-                set_toggle(popup, page, "header", True)
-                check_hidden(page, TARGETS["header"], True, "course header after enabling")
-                check_hidden(page, TARGETS["unitNav"], True, "unit navigation unaffected by header")
-                check_hidden(page, TARGETS["transcript"], True, "transcript unaffected by header")
+                set_toggle(popup, page, "lessonStatus", False)
+                check_hidden(page, TARGETS["lessonStatus"], False, "lesson status after disabling")
+                check_hidden(page, TARGETS["unitNav"], True, "unit navigation unaffected by lesson status")
+                check_hidden(page, TARGETS["transcript"], True, "transcript unaffected by lesson status")
+
+                set_toggle(popup, page, "lessonStatus", True)
+                check_hidden(page, TARGETS["lessonStatus"], True, "lesson status restored")
+                check_hidden(page, "#progress-icon", True, "status dropdown toggle leaves sidebar icons to their own toggle")
+                check_hidden(page, TARGETS["calculator"], True, "calculator remains hidden")
+                check_hidden(page, "#decoy-lesson-status", False, "unrelated lesson status")
+                check_hidden(page, "#decoy-progress-icon", False, "unrelated in-progress icon")
+
+                set_toggle(popup, page, "courseTabs", False)
+                check_hidden(page, TARGETS["courseTabs"], False, "Contents | Grades tabs after disabling")
+                check_hidden(page, TARGETS["courseTabsDivider"], False, "tab divider after disabling")
+                set_toggle(popup, page, "courseTabs", True)
+                check_hidden(page, TARGETS["courseTabs"], True, "Contents | Grades tabs restored")
+                check_hidden(page, "app-lesson-view app-tab-bar", False, "lesson tab bar unaffected by course tabs")
+
+                set_toggle(popup, page, "statusIcons", False)
+                for icon in ("#progress-icon", "#done-icon", "#todo-icon", "#unit-done-icon"):
+                    check_hidden(page, icon, False, f"sidebar icon {icon} after disabling")
+                check_hidden(page, "#decoy-progress-icon", False, "icon outside the sidebar")
+                set_toggle(popup, page, "statusIcons", True)
+                for icon in ("#progress-icon", "#done-icon", "#todo-icon", "#unit-done-icon"):
+                    check_hidden(page, icon, True, f"sidebar icon {icon} restored")
+                check_hidden(page, "#unit-count", False, "week progress count stays visible")
 
                 set_toggle(popup, page, "header", False)
-                check_hidden(page, TARGETS["header"], False, "course header restored")
-                check_hidden(page, TARGETS["calculator"], True, "calculator remains hidden")
+                check_hidden(page, TARGETS["header"], False, "top header bar after disabling")
+                check_hidden(page, TARGETS["unitNav"], True, "unit navigation unaffected by header")
                 check_hidden(page, "#decoy-app-bar", False, "unrelated app bar")
+                set_toggle(popup, page, "header", True)
+                check_hidden(page, TARGETS["header"], True, "top header bar restored")
 
                 set_toggle(popup, page, "calculator", False)
                 check_hidden(page, TARGETS["calculator"], False, "calculator restored")
@@ -1070,20 +1115,18 @@ def main():
 
                 print("\nPersistence after reload")
                 set_toggle(popup, page, "calculator", True)
-                set_toggle(popup, page, "header", True)
+                set_toggle(popup, page, "lessonStatus", False)
                 page.reload(wait_until="domcontentloaded")
                 wait_for_root(page, {
                     **DEFAULT_SETTINGS,
                     "transcript": True,
                     "announcements": True,
                     "calculator": True,
-                    "header": True
+                    "lessonStatus": False
                 })
-                check_hidden(page, TARGETS["header"], True, "course header persists after reload")
+                check_hidden(page, TARGETS["lessonStatus"], False, "lesson status off persists after reload")
                 check_hidden(page, TARGETS["calculator"], True, "calculator persists after reload")
-                set_toggle(popup, page, "header", False)
                 set_toggle(popup, page, "calculator", False)
-                check_hidden(page, TARGETS["header"], False, "course header restored after reload")
                 check_hidden(page, TARGETS["calculator"], False, "calculator restored after reload")
                 check_hidden(page, TARGETS["transcript"], True, "transcript persists after reload")
                 check_hidden(page, TARGETS["announcements"], True, "announcements persists after reload")
@@ -1110,25 +1153,25 @@ def main():
                 print("\nDefault toggles are independent")
                 set_toggle(popup, page, "unitNav", False)
                 check_hidden(page, TARGETS["unitNav"], False, "unit navigation restored")
-                check_hidden(page, TARGETS["overview"], True, "Overview still hidden")
-                check_hidden(page, TARGETS["divider"], True, "divider still hidden")
+                check_hidden(page, TARGETS["backToCourse"], True, "Back to course still hidden")
 
-                set_toggle(popup, page, "overview", False)
-                check_hidden(page, TARGETS["overview"], False, "Overview restored")
-                check_hidden(page, TARGETS["divider"], True, "divider still hidden")
-
-                set_toggle(popup, page, "divider", False)
-                check_hidden(page, TARGETS["divider"], False, "divider restored")
+                set_toggle(popup, page, "backToCourse", False)
+                set_toggle(popup, page, "header", False)
+                set_toggle(popup, page, "courseTabs", False)
+                set_toggle(popup, page, "statusIcons", False)
+                check_hidden(page, TARGETS["header"], False, "top header bar restored")
+                check_hidden(page, TARGETS["backToCourse"], False, "Back to course restored")
+                check_hidden(page, TARGETS["backToCourseDivider"], False, "Back to course divider restored")
 
                 print("\nAll-off persistence and Restore defaults")
                 page.reload(wait_until="domcontentloaded")
                 all_off = {key: False for key in BOOLEAN_SETTINGS}
                 wait_for_root(page, all_off)
                 check_hidden(page, TARGETS["unitNav"], False, "unit navigation visible after all-off reload")
-                check_hidden(page, TARGETS["overview"], False, "Overview visible after all-off reload")
-                check_hidden(page, TARGETS["divider"], False, "divider visible after all-off reload")
+                check_hidden(page, TARGETS["backToCourse"], False, "Back to course visible after all-off reload")
                 check_hidden(page, TARGETS["calculator"], False, "calculator visible after all-off reload")
-                check_hidden(page, TARGETS["header"], False, "course header visible after all-off reload")
+                check_hidden(page, TARGETS["lessonStatus"], False, "lesson status visible after all-off reload")
+                check_hidden(page, TARGETS["header"], False, "top header bar visible after all-off reload")
                 check_theme(page, "system")
 
                 fresh = context.new_page()
@@ -1138,7 +1181,7 @@ def main():
                 wait_for_root(fresh, all_off)
                 check_hidden(fresh, TARGETS["unitNav"], False,
                              "saved settings apply on a newly opened course tab")
-                check_hidden(fresh, TARGETS["divider"], False,
+                check_hidden(fresh, TARGETS["backToCourse"], False,
                              "saved cleanup settings apply without opening the popup")
                 check_theme(fresh, "system")
                 fresh.close()

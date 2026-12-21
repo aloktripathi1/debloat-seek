@@ -16,19 +16,21 @@ It does not call SEEK APIs, send data anywhere, or change course content, submis
   <img src="docs/showcase.gif" alt="Debloat SEEK Black theme and cleanup sequence" width="820">
 </p>
 
-The demo switches to the Black theme, then hides Previous/Next, Overview, the target divider, the course header, and the video transcript one by one.
+The demo was recorded on the previous SEEK layout. It switches to the Black theme, then hides Previous/Next, Overview, the target divider, the course header, and the video transcript one by one. The Overview button and target divider no longer exist in SEEK, so those options were retired, and the top header option now targets SEEK's new top bar.
 
 ## Features
 
 ### Default cleanup
 
 - Hide the Previous/Next unit navigation
-- Hide the Overview button
-- Hide the target divider
+- Hide the "Back to course / Course overview" tile at the top of the contents sidebar
+- Hide the Contents | Grades tabs in the top bar
+- Hide the top header bar (Contents/Grades tabs, Forum, Calculator, Announcements, and the account button go with it)
+- Hide the "In Progress" status dropdown in the lesson title bar
+- Hide the status icons in the contents sidebar (not started, in progress, completed, and the check on completed weeks)
 
 ### Optional cleanup
 
-- Hide the course header bar
 - Hide the video transcript panel
 - Hide assignment answers, expected answers, verdict headers, feedback, and correctness colours in reviewed assignments
 - Hide the Objectives tab and panel while keeping other lesson tabs usable

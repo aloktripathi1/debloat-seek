@@ -14,11 +14,7 @@
         <span></span>
         <span></span>
       </div>
-      <div class="hero-copy">
-        <div class="hero-title-row">
-          <h1 id="popup-title">Debloat SEEK</h1>
-        </div>
-      </div>
+      <h1 id="popup-title">Debloat SEEK</h1>
       <a class="source-link" href="https://github.com/aloktripathi1/debloat-seek"
         target="_blank" rel="noopener noreferrer"
         aria-label="View Debloat SEEK source on GitHub" title="View source on GitHub">
@@ -28,12 +24,8 @@
       </a>
     </header>
 
-    <section class="settings-section appearance-section" aria-labelledby="appearance-heading">
-      <div class="section-heading">
-        <h2 id="appearance-heading">SEEK appearance</h2>
-      </div>
-
-      <div class="theme-control" role="radiogroup" aria-labelledby="appearance-heading">
+    <section class="settings-section appearance-section" aria-label="SEEK appearance">
+      <div class="theme-control" role="radiogroup" aria-label="SEEK appearance">
         <button class="theme-option" type="button" role="radio" data-theme-option="system"
           aria-checked="true" tabindex="0">
           <span class="theme-swatch theme-swatch-system" aria-hidden="true"></span>
@@ -55,175 +47,127 @@
           <span>Black</span>
         </button>
       </div>
-
     </section>
 
-    <section class="settings-section quiz-section" aria-labelledby="quiz-heading">
-      <div class="section-heading">
-        <h2 id="quiz-heading">Quiz</h2>
-      </div>
-
-      <button id="show-all-questions" class="primary-button" type="button">
+    <section class="settings-section quiz-section" aria-label="Quiz">
+      <button id="show-all-questions" class="primary-button" type="button"
+        title="Opens every question in one sheet. Alt+Q works on a quiz page too.">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"
             fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <span>Show all questions</span>
+        <kbd>Alt+Q</kbd>
       </button>
-      <p class="section-hint">Opens every question in one sheet. <kbd>Alt+Q</kbd> works on a quiz page too.</p>
-    </section>
-
-    <section class="settings-section" aria-labelledby="default-heading">
-      <div class="section-heading">
-        <h2 id="default-heading">Default cleanup</h2>
-      </div>
-
-      <label class="setting-row" for="setting-unit-nav">
-        <span class="setting-copy">
-          <span class="setting-title" id="unit-nav-title">Previous/Next navigation</span>
-        </span>
-        <span class="setting-control">
-          <span class="state-label" data-state-for="unitNav" aria-hidden="true">On</span>
-          <span class="switch">
-            <input id="setting-unit-nav" type="checkbox" role="switch" data-setting="unitNav"
-              aria-labelledby="unit-nav-title" checked>
-            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
-          </span>
-        </span>
-      </label>
-
-      <label class="setting-row" for="setting-overview">
-        <span class="setting-copy">
-          <span class="setting-title" id="overview-title">Overview button</span>
-        </span>
-        <span class="setting-control">
-          <span class="state-label" data-state-for="overview" aria-hidden="true">On</span>
-          <span class="switch">
-            <input id="setting-overview" type="checkbox" role="switch" data-setting="overview"
-              aria-labelledby="overview-title" checked>
-            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
-          </span>
-        </span>
-      </label>
-
-      <label class="setting-row" for="setting-divider">
-        <span class="setting-copy">
-          <span class="setting-title" id="divider-title">Target divider</span>
-        </span>
-        <span class="setting-control">
-          <span class="state-label" data-state-for="divider" aria-hidden="true">On</span>
-          <span class="switch">
-            <input id="setting-divider" type="checkbox" role="switch" data-setting="divider"
-              aria-labelledby="divider-title" checked>
-            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
-          </span>
-        </span>
-      </label>
-    </section>
-
-    <section class="settings-section" aria-labelledby="optional-heading">
-      <div class="section-heading">
-        <h2 id="optional-heading">Optional cleanup</h2>
-      </div>
-
-      <label class="setting-row" for="setting-header">
-        <span class="setting-copy">
-          <span class="setting-title" id="header-title">Course header bar</span>
-        </span>
-        <span class="setting-control">
-          <span class="state-label" data-state-for="header" aria-hidden="true">Off</span>
-          <span class="switch">
-            <input id="setting-header" type="checkbox" role="switch" data-setting="header"
-              aria-labelledby="header-title">
-            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
-          </span>
-        </span>
-      </label>
-
-      <label class="setting-row" for="setting-transcript">
-        <span class="setting-copy">
-          <span class="setting-title" id="transcript-title">Video Transcript panel</span>
-        </span>
-        <span class="setting-control">
-          <span class="state-label" data-state-for="transcript" aria-hidden="true">Off</span>
-          <span class="switch">
-            <input id="setting-transcript" type="checkbox" role="switch" data-setting="transcript"
-              aria-labelledby="transcript-title">
-            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
-          </span>
-        </span>
-      </label>
-
-      <label class="setting-row" for="setting-answers">
-        <span class="setting-copy">
+      <div class="setting-grid">
+        <label class="setting-row is-wide" for="setting-answers" title="Hide answers, verdicts and correctness colours in reviewed assignments">
           <span class="setting-title" id="answers-title">Hide assignment answers</span>
-        </span>
-        <span class="setting-control">
-          <span class="state-label" data-state-for="answers" aria-hidden="true">Off</span>
           <span class="switch">
             <input id="setting-answers" type="checkbox" role="switch" data-setting="answers"
               aria-labelledby="answers-title">
             <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
           </span>
-        </span>
-      </label>
+        </label>
+      </div>
+    </section>
 
-      <label class="setting-row" for="setting-objectives">
-        <span class="setting-copy">
+    <section class="settings-section" aria-labelledby="default-heading">
+      <h2 class="section-heading" id="default-heading">Default cleanup</h2>
+      <div class="setting-grid">
+        <label class="setting-row" for="setting-unit-nav" title="Hide the Previous/Next unit navigation">
+          <span class="setting-title" id="unit-nav-title">Prev/Next buttons</span>
+          <span class="switch">
+            <input id="setting-unit-nav" type="checkbox" role="switch" data-setting="unitNav"
+              aria-labelledby="unit-nav-title" checked>
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          </span>
+        </label>
+        <label class="setting-row" for="setting-back-to-course" title="Hide the "Back to course / Course overview" tile">
+          <span class="setting-title" id="back-to-course-title">Back to course</span>
+          <span class="switch">
+            <input id="setting-back-to-course" type="checkbox" role="switch" data-setting="backToCourse"
+              aria-labelledby="back-to-course-title" checked>
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          </span>
+        </label>
+        <label class="setting-row" for="setting-header" title="Hide the whole top bar (tabs, Forum, Calculator, Announcements, account)">
+          <span class="setting-title" id="header-title">Top header bar</span>
+          <span class="switch">
+            <input id="setting-header" type="checkbox" role="switch" data-setting="header"
+              aria-labelledby="header-title" checked>
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          </span>
+        </label>
+        <label class="setting-row" for="setting-course-tabs" title="Hide the Contents and Grades tabs">
+          <span class="setting-title" id="course-tabs-title">Contents | Grades</span>
+          <span class="switch">
+            <input id="setting-course-tabs" type="checkbox" role="switch" data-setting="courseTabs"
+              aria-labelledby="course-tabs-title" checked>
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          </span>
+        </label>
+        <label class="setting-row" for="setting-lesson-status" title="Hide the "In Progress" status dropdown in the lesson title bar">
+          <span class="setting-title" id="lesson-status-title">In Progress menu</span>
+          <span class="switch">
+            <input id="setting-lesson-status" type="checkbox" role="switch" data-setting="lessonStatus"
+              aria-labelledby="lesson-status-title" checked>
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          </span>
+        </label>
+        <label class="setting-row" for="setting-status-icons" title="Hide the not started, in progress, and completed icons in the contents sidebar">
+          <span class="setting-title" id="status-icons-title">Sidebar icons</span>
+          <span class="switch">
+            <input id="setting-status-icons" type="checkbox" role="switch" data-setting="statusIcons"
+              aria-labelledby="status-icons-title" checked>
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          </span>
+        </label>
+      </div>
+
+      <h2 class="section-heading" id="optional-heading">Optional cleanup</h2>
+      <div class="setting-grid">
+        <label class="setting-row" for="setting-transcript" title="Hide the video transcript panel">
+          <span class="setting-title" id="transcript-title">Transcript</span>
+          <span class="switch">
+            <input id="setting-transcript" type="checkbox" role="switch" data-setting="transcript"
+              aria-labelledby="transcript-title">
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          </span>
+        </label>
+        <label class="setting-row" for="setting-objectives" title="Hide the Objectives tab and panel">
           <span class="setting-title" id="objectives-title">Objectives</span>
-        </span>
-        <span class="setting-control">
-          <span class="state-label" data-state-for="objectives" aria-hidden="true">Off</span>
           <span class="switch">
             <input id="setting-objectives" type="checkbox" role="switch" data-setting="objectives"
               aria-labelledby="objectives-title">
             <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
           </span>
-        </span>
-      </label>
-
-      <label class="setting-row" for="setting-announcements">
-        <span class="setting-copy">
+        </label>
+        <label class="setting-row" for="setting-announcements" title="Hide the Announcements button">
           <span class="setting-title" id="announcements-title">Announcements</span>
-        </span>
-        <span class="setting-control">
-          <span class="state-label" data-state-for="announcements" aria-hidden="true">Off</span>
           <span class="switch">
             <input id="setting-announcements" type="checkbox" role="switch" data-setting="announcements"
               aria-labelledby="announcements-title">
             <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
           </span>
-        </span>
-      </label>
-
-      <label class="setting-row" for="setting-forum">
-        <span class="setting-copy">
+        </label>
+        <label class="setting-row" for="setting-forum" title="Hide the Forum button">
           <span class="setting-title" id="forum-title">Forum</span>
-        </span>
-        <span class="setting-control">
-          <span class="state-label" data-state-for="forum" aria-hidden="true">Off</span>
           <span class="switch">
             <input id="setting-forum" type="checkbox" role="switch" data-setting="forum"
               aria-labelledby="forum-title">
             <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
           </span>
-        </span>
-      </label>
-
-      <label class="setting-row" for="setting-calculator">
-        <span class="setting-copy">
+        </label>
+        <label class="setting-row" for="setting-calculator" title="Hide the Calculator button">
           <span class="setting-title" id="calculator-title">Calculator</span>
-        </span>
-        <span class="setting-control">
-          <span class="state-label" data-state-for="calculator" aria-hidden="true">Off</span>
           <span class="switch">
             <input id="setting-calculator" type="checkbox" role="switch" data-setting="calculator"
               aria-labelledby="calculator-title">
             <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
           </span>
-        </span>
-      </label>
+        </label>
+      </div>
     </section>
 
     <footer class="footer">

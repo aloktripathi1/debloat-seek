@@ -13,17 +13,16 @@ from bs4 import BeautifulSoup
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "tests" / "fixtures" / "seek-fixture.html"
 ASSIGNMENT_FIXTURE = ROOT / "tests" / "fixtures" / "assignment-fixture.html"
+REVIEW_FIXTURE = ROOT / "tests" / "fixtures" / "assessment-review-fixture.html"
 LOCAL_DOM = ROOT / "local" / "seek.html"
 REAL_DOM = LOCAL_DOM if LOCAL_DOM.exists() else ROOT / "seek.html"
 
 SELECTORS = {
     "unitNav": 'html[data-seek-unit-nav="on"] nav.unit-nav[aria-label="Previous and next unit"]',
-    "overview": (
-        'html[data-seek-overview="on"] app-bar.course-bar .lead app-button[label="Overview"], '
-        'html[data-seek-overview="on"] app-bar.course-bar .lead button[aria-label="Overview"], '
-        'html[data-seek-overview="on"] app-bar.course-bar .lead app-button:has(> button[aria-label="Overview"])'
+    "backToCourse": (
+        'html[data-seek-back-to-course="on"] app-sidebar nav.sidebar > .sidebar-header, '
+        'html[data-seek-back-to-course="on"] app-sidebar nav.sidebar > .sidebar-header + .section-divider'
     ),
-    "divider": 'html[data-seek-divider="on"] app-bar.course-bar .lead > span.divider',
     "transcript": (
         'html[data-seek-transcript="on"] app-lesson-view aside.transcript-panel.hidden-mobile, '
         'html[data-seek-transcript="on"] app-lesson-view aside.transcript-panel'
@@ -45,20 +44,32 @@ SELECTORS = {
         'html[data-seek-calculator="on"] nav.actions[aria-label="Course actions"] app-button:has(> button[aria-label="Calculator"]), '
         'html[data-seek-calculator="on"] nav.actions[aria-label="Course actions"] > button[aria-label="Calculator"]'
     ),
-    "header": 'html[data-seek-header="on"] app-bar.course-bar'
+    "header": 'html[data-seek-top-bar="on"] app-canvas app-bar.canvas-bar',
+    "courseTabs": (
+        'html[data-seek-course-tabs="on"] app-bar.canvas-bar nav.actions[aria-label="Course actions"] > app-tab-bar, '
+        'html[data-seek-course-tabs="on"] app-bar.canvas-bar nav.actions[aria-label="Course actions"] '
+        '> app-tab-bar + span.vertical-divider-solid-light-thin'
+    ),
+    "lessonStatus": 'html[data-seek-lesson-status="on"] app-title-bar app-lesson-status',
+    "statusIcons": (
+        'html[data-seek-status-icons="on"] app-sidebar .child-row app-icon.status-icon, '
+        'html[data-seek-status-icons="on"] app-sidebar .unit-header app-icon.unit-done'
+    ),
 }
 
 ATTRIBUTES = {
     "unitNav": "data-seek-unit-nav",
-    "overview": "data-seek-overview",
-    "divider": "data-seek-divider",
+    "backToCourse": "data-seek-back-to-course",
+    "header": "data-seek-top-bar",
+    "courseTabs": "data-seek-course-tabs",
     "transcript": "data-seek-transcript",
     "objectives": "data-seek-objectives",
     "answers": "data-seek-answers",
     "announcements": "data-seek-announcements",
     "forum": "data-seek-forum",
     "calculator": "data-seek-calculator",
-    "header": "data-seek-header"
+    "lessonStatus": "data-seek-lesson-status",
+    "statusIcons": "data-seek-status-icons",
 }
 
 ASSIGNMENT_SELECTORS = {
@@ -149,6 +160,9 @@ def load_fixture():
     return BeautifulSoup(FIXTURE.read_text(encoding="utf-8"), "html.parser")
 
 
+ALL_ON = {key: True for key in ATTRIBUTES if key != "answers"}
+
+
 def set_states(soup, **states):
     for key, attribute in ATTRIBUTES.items():
         soup.html[attribute] = "on" if states.get(key, False) else "off"
@@ -163,29 +177,23 @@ def test_off_states(soup):
 
 def test_on_states(soup):
     print("\nOn states and target identity")
-    set_states(soup, unitNav=True, overview=True, divider=True,
-               transcript=True, objectives=True, announcements=True, forum=True,
-               calculator=True, header=True)
+    set_states(soup, **ALL_ON)
 
     unit_navs = soup.select(SELECTORS["unitNav"])
     check(len(unit_navs) == 1, "unitNav matches exactly one navigation")
     check(unit_navs[0].get("aria-label") == "Previous and next unit",
           "unitNav target has the expected accessible label")
 
-    overviews = soup.select(SELECTORS["overview"])
-    check(len(overviews) == 2, "overview matches only the host and its button")
-    check(any(element.name == "button" and element.get("aria-label") == "Overview"
-              for element in overviews), "overview target button is present")
-    check(all("decoy" not in (element.get("id") or "") for element in overviews),
-          "overview selector does not match the unrelated Overview button")
-
-    dividers = soup.select(SELECTORS["divider"])
-    check(len(dividers) == 1, "divider matches exactly one element")
-    check(dividers[0].parent.get("class") == ["lead"],
-          "divider is scoped to the course-bar .lead container")
-    actions_divider = soup.select_one("nav.actions > span.divider")
-    check(actions_divider not in dividers,
-          "divider selector does not match the course-actions divider")
+    back_tiles = soup.select(SELECTORS["backToCourse"])
+    check(len(back_tiles) == 2, "backToCourse matches only the sidebar header and its divider")
+    check(all(element.find_parent("nav", class_="sidebar") is not None for element in back_tiles),
+          "backToCourse is scoped inside the course navigation sidebar")
+    check(all("decoy" not in (element.get("id") or "") for element in back_tiles),
+          "backToCourse selector does not match unrelated back tiles or dividers")
+    check(soup.select_one("#footer-divider") not in back_tiles,
+          "backToCourse leaves the divider above the sidebar footer alone")
+    check(soup.select_one("nav.sidebar .sidebar-content") not in back_tiles,
+          "backToCourse leaves the contents list visible")
 
     transcripts = soup.select(SELECTORS["transcript"])
     check(len(transcripts) == 1, "transcript matches exactly one panel")
@@ -225,11 +233,37 @@ def test_on_states(soup):
           "calculator selector does not match an unrelated Calculator button")
 
     headers = soup.select(SELECTORS["header"])
-    check(len(headers) == 1, "header matches exactly one course bar")
-    check(headers[0].get("class") == ["course-bar"],
-          "header target is the course-bar host")
+    check(len(headers) == 1, "header matches exactly one top bar")
+    check(headers[0].find_parent("app-canvas") is not None,
+          "header is scoped inside the course canvas")
     check(soup.select_one("#decoy-app-bar") not in headers,
           "header selector does not match an unrelated app bar")
+
+    tabs = soup.select(SELECTORS["courseTabs"])
+    check(len(tabs) == 2, "courseTabs matches the Contents/Grades tab bar and the divider after it")
+    check(soup.select_one("#course-tabs") in tabs and soup.select_one("#course-tabs-divider") in tabs,
+          "courseTabs target is the course-actions tab bar")
+    check(soup.select_one("app-lesson-view app-tab-bar") not in tabs,
+          "courseTabs selector does not match the lesson tab bars")
+    check(soup.select_one("nav.actions .profile") not in tabs and soup.select_one("nav.actions .divider.in-actions") not in tabs,
+          "courseTabs leaves the other course actions alone")
+
+    statuses = soup.select(SELECTORS["lessonStatus"])
+    check(len(statuses) == 1, "lessonStatus matches exactly one dropdown")
+    check(statuses[0].find_parent("app-title-bar") is not None,
+          "lessonStatus is scoped inside the title bar")
+    check(soup.select_one("#decoy-lesson-status") not in statuses,
+          "lessonStatus selector does not match an unrelated status element")
+
+    icons = soup.select(SELECTORS["statusIcons"])
+    check(len(icons) == 4, "statusIcons matches the three lesson icons and the completed-week check")
+    check(all(soup.select_one(i) in icons for i in ("#progress-icon", "#done-icon", "#todo-icon", "#unit-done-icon")),
+          "statusIcons hides not started, in progress, completed, and completed-week icons")
+    check(soup.select_one("#unit-count") not in icons,
+          "statusIcons keeps the week progress count")
+    check(soup.select_one("#decoy-progress-icon") not in icons
+          and soup.select_one("#decoy-unit-done") not in icons,
+          "statusIcons selector does not match icons outside the sidebar")
 
 
 def test_badge_variant():
@@ -283,12 +317,43 @@ def test_assignment_answers():
               f"assignment {key} selector does not match lesson markup")
 
 
+def test_assessment_review():
+    print("\nAssessment review (current layout)")
+    soup = BeautifulSoup(REVIEW_FIXTURE.read_text(encoding="utf-8"), "html.parser")
+    prefix = 'html[data-seek-answers="on"] app-assessment-question-view '
+    soup.html["data-seek-answers"] = "on"
+
+    verdicts = soup.select(prefix + ".evaluated-answer .eval-header")
+    check(len(verdicts) == 1 and "decoy" not in (verdicts[0].get("id") or ""),
+          "answers hides the verdict and score header in the paged view")
+
+    badges = soup.select(prefix + ".evaluated-answer .reveal-badge")
+    check(len(badges) == 2, "answers hides the Wrong and Expected badges")
+
+    marks = soup.select(prefix + ".evaluated-answer .choice .choice-mark")
+    check(len(marks) == 1 and marks[0].get("id") == "mark",
+          "answers hides the submitted-choice marker")
+
+    chip_numbers = soup.select(prefix + ".chip.correct .chip-number, " + prefix + ".chip.incorrect .chip-number")
+    check(len(chip_numbers) == 2, "answers neutralises the green and red chip numbers")
+    check(len(soup.select(prefix + ".chip.correct.is-current")) == 1,
+          "answers neutralises the current chip outline")
+    check(len(soup.select(prefix + ".chip.correct .badge, " + prefix + ".chip.incorrect .badge")) == 2,
+          "answers hides the chip check and cross badges")
+
+    check(soup.select_one("#plain-choice") not in soup.select(prefix + ".evaluated-answer .choice.is-wrong, "
+          + prefix + ".evaluated-answer .choice.is-expected"),
+          "answers leaves unmarked options alone")
+
+    check(soup.select_one("#decoy-chip .chip-number") not in chip_numbers
+          and soup.select_one("#decoy-choice-mark") not in marks,
+          "answers selectors do not match markup outside the question view")
+
+
 def test_missing_elements():
     print("\nMissing elements")
     soup = BeautifulSoup("<html><body><h1>SEEK</h1></body></html>", "html.parser")
-    set_states(soup, unitNav=True, overview=True, divider=True,
-               transcript=True, objectives=True, announcements=True, forum=True,
-               calculator=True, header=True)
+    set_states(soup, **ALL_ON)
     for key, selector in SELECTORS.items():
         check(len(soup.select(selector)) == 0, f"{key} selector is safe on a page without targets")
 
@@ -300,29 +365,23 @@ def test_real_dom():
 
     print("\nReal DOM evidence")
     soup = BeautifulSoup(REAL_DOM.read_text(encoding="utf-8"), "html.parser")
-    set_states(soup, unitNav=True, overview=True, divider=True,
-               transcript=True, objectives=True, announcements=True, forum=True,
-               calculator=True, header=True)
+    set_states(soup, **ALL_ON)
 
+    # The saved capture predates SEEK's interface update, so only
+    # the controls that kept their markup are expected to match it.
     expected = {
         "unitNav": 1,
-        "overview": 2,
-        "divider": 1,
         "transcript": 1,
         "objectives": 1,
         "announcements": 1,
         "forum": 1,
-        "calculator": 1,
-        "header": 1
+        "calculator": 1
     }
 
-    for key, selector in SELECTORS.items():
-        check(len(soup.select(selector)) == expected[key],
-              f"real DOM: {key} matches {expected[key]} element(s)")
+    for key, count in expected.items():
+        check(len(soup.select(SELECTORS[key])) == count,
+              f"real DOM: {key} matches {count} element(s)")
 
-    divider = soup.select_one(SELECTORS["divider"])
-    check(divider is not None and divider.parent.get("class") == ["lead"],
-          "real DOM: divider is the course-bar .lead divider")
 
 def main():
     if not FIXTURE.exists():
@@ -334,6 +393,7 @@ def main():
     test_on_states(soup)
     test_badge_variant()
     test_assignment_answers()
+    test_assessment_review()
     test_missing_elements()
     test_real_dom()
 
