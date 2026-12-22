@@ -26,6 +26,7 @@ OVERVIEW_FIXTURE = (ROOT / "tests" / "fixtures" / "course-overview-fixture.html"
 ASSESSMENT_FIXTURE = (ROOT / "tests" / "fixtures" / "assessment-fixture.html").read_text(encoding="utf-8")
 ASSIGNMENT_FIXTURE = (ROOT / "tests" / "fixtures" / "assignment-fixture.html").read_text(encoding="utf-8")
 QUIZ_FIXTURE = (ROOT / "tests" / "fixtures" / "quiz-fixture.html").read_text(encoding="utf-8")
+REVIEW_FIXTURE = (ROOT / "tests" / "fixtures" / "assessment-review-fixture.html").read_text(encoding="utf-8")
 MINIMAL = "<!doctype html><html lang='en'><body><h1>SEEK</h1></body></html>"
 SEEK_PATTERNS = [
     "https://seek.study.iitm.ac.in/**",
@@ -135,6 +136,8 @@ def route_handler(route):
         body = ASSIGNMENT_FIXTURE
     elif url.endswith("/courses/quiz"):
         body = QUIZ_FIXTURE
+    elif url.endswith("/courses/review"):
+        body = REVIEW_FIXTURE
     else:
         body = FIXTURE
 
@@ -733,6 +736,109 @@ def check_show_all_questions(context, extension_id):
     page.close()
 
 
+def check_answer_reveal(page):
+    print("\nShow answer button")
+    bar = 'app-assessment-question-view .evaluated-answer > .debloat-answer-bar'
+    page.wait_for_selector(bar, timeout=5000)
+    check(page.locator(bar).count() == page.locator('app-assessment-question-view .evaluated-answer').count(),
+          "every reviewed question gets a Show answer bar")
+
+    header = 'app-assessment-question-view .evaluated-answer > .header'
+    badge = 'app-assessment-question-view .evaluated-answer .reveal-badge'
+    wrong_choice = 'app-assessment-question-view .evaluated-answer .choice.is-wrong'
+    button = page.locator('.debloat-answer-toggle').first
+
+    check(button.inner_text() == "Show answer", "the button starts as Show answer")
+    check_hidden(page, header, True, "verdict is hidden before Show answer")
+    check_hidden(page, badge, True, "badges are hidden before Show answer")
+    neutral = computed_style(page, wrong_choice, 'background-color')
+
+    button.click()
+    page.wait_for_function(
+        "() => document.querySelector('app-assessment-question-view .evaluated-answer')"
+        "?.hasAttribute('data-seek-revealed')",
+        timeout=5000
+    )
+    check(button.inner_text() == "Hide answer", "the button switches to Hide answer")
+    check_hidden(page, header, False, "verdict is shown after Show answer")
+    check_hidden(page, badge, False, "badges are shown after Show answer")
+    check(computed_style(page, wrong_choice, 'background-color') != neutral,
+          "the wrong choice recovers its own colour after Show answer")
+
+    button.click()
+    page.wait_for_function(
+        "() => !document.querySelector('app-assessment-question-view .evaluated-answer')"
+        "?.hasAttribute('data-seek-revealed')",
+        timeout=5000
+    )
+    check(button.inner_text() == "Show answer", "the button returns to Show answer")
+    check_hidden(page, header, True, "verdict is hidden again after Hide answer")
+
+
+def check_answer_reveal_current_layout(context):
+    print("\nShow answer button (current SEEK layout)")
+    page = context.new_page()
+    page.on("pageerror", lambda error: page_errors.append(f"review: {error}"))
+    page.goto("https://seek.study.iitm.ac.in/courses/review", wait_until="domcontentloaded")
+    page.wait_for_function(
+        """() => document.documentElement.getAttribute('data-seek-answers') === 'on'""",
+        timeout=5000
+    )
+    page.wait_for_selector('.debloat-answer-bar', timeout=5000)
+
+    check(page.locator('.evaluated-answer > .debloat-answer-bar').count() == 3,
+          "each reviewed question in the paged and list views gets its own button")
+
+    paged = '.assessment-question-view > .cell .evaluated-answer'
+    list_q1 = '#list-q1 .evaluated-answer'
+    list_q2 = '#list-q2 .evaluated-answer'
+
+    def shown(scope):
+        return all(
+            display_of(page, f"{scope} {part}") != "none"
+            for part in (".eval-header", ".reveal-badge", ".choice-mark")
+        )
+
+    def hidden(scope):
+        return all(
+            display_of(page, f"{scope} {part}") == "none"
+            for part in (".eval-header", ".reveal-badge", ".choice-mark")
+        )
+
+    check(hidden(paged) and hidden(list_q1) and hidden(list_q2),
+          "verdict, badges, and the submitted marker start hidden everywhere")
+
+    page.locator(f"{list_q2} .debloat-answer-toggle").click()
+    page.wait_for_function(
+        "() => document.querySelector('#list-q2 .evaluated-answer')?.hasAttribute('data-seek-revealed')",
+        timeout=5000
+    )
+    check(shown(list_q2), "Show answer reveals the verdict, badge, and marker for that question")
+    check(page.locator(f"{list_q2} .debloat-answer-toggle").inner_text() == "Hide answer",
+          "the pressed button reads Hide answer")
+    check(hidden(list_q1), "other questions stay hidden when one is revealed")
+    check(hidden(paged), "the paged question stays hidden when a list question is revealed")
+
+    page.locator(f"{list_q2} .debloat-answer-toggle").click()
+    page.wait_for_function(
+        "() => !document.querySelector('#list-q2 .evaluated-answer')?.hasAttribute('data-seek-revealed')",
+        timeout=5000
+    )
+    check(hidden(list_q2), "Hide answer hides it again")
+
+    page.locator(f"{paged} .debloat-answer-toggle").click()
+    page.wait_for_function(
+        "() => document.querySelector('.assessment-question-view > .cell .evaluated-answer')"
+        "?.hasAttribute('data-seek-revealed')",
+        timeout=5000
+    )
+    check(shown(paged), "the paged question reveals with its own button")
+    check(shown(list_q1),
+          "the same question number is revealed in the list view too")
+    check(hidden(list_q2), "a different question stays hidden")
+    page.close()
+
+
 def get_popup_states(popup):
     return popup.eval_on_selector_all(
         "input[data-setting]",
@@ -1101,10 +1207,14 @@ def main():
                     timeout=5000
                 )
                 check_assignment_review(fresh_assignment, True)
+                check_answer_reveal(fresh_assignment)
                 fresh_assignment.close()
+                check_answer_reveal_current_layout(context)
 
                 set_toggle(popup, page, "answers", False)
                 check_assignment_review(page, False)
+                check(page.locator('.debloat-answer-bar').count() == 0,
+                      "Show answer buttons are removed when the option is off")
 
                 page.goto("https://seek.study.iitm.ac.in/courses/test", wait_until="domcontentloaded")
                 wait_for_root(page, {

@@ -57,7 +57,7 @@ def check_manifest():
         None
     )
     quiz_script = next(
-        (entry for entry in scripts if entry.get("js") == ["show-all-questions.js"]),
+        (entry for entry in scripts if entry.get("js") == ["show-all-questions.js", "answer-reveal.js"]),
         None
     )
 
@@ -80,7 +80,7 @@ def check_manifest():
     check(manifest.get("minimum_chrome_version") == "105", "Minimum Chrome version covers :has() support")
 
     required_files = [
-        "manifest.json", "settings.js", "content.js", "show-all-questions.js", "styles.css",
+        "manifest.json", "settings.js", "content.js", "show-all-questions.js", "answer-reveal.js", "styles.css",
         "popup.html", "popup.css", "popup.js", "background.js",
         "icons/icon16.png", "icons/icon32.png", "icons/icon48.png", "icons/icon128.png"
     ]
@@ -99,7 +99,7 @@ def check_syntax():
         print("  SKIP  node is not installed")
         return
 
-    for name in ["settings.js", "content.js", "show-all-questions.js", "popup.js", "background.js"]:
+    for name in ["settings.js", "content.js", "show-all-questions.js", "answer-reveal.js", "popup.js", "background.js"]:
         result = subprocess.run(
             [node, "--check", str(ROOT / name)],
             capture_output=True,
@@ -184,7 +184,7 @@ def check_settings_model():
 def check_no_remote_code():
     print("\nNo remote code or telemetry")
     scanned = [
-        "settings.js", "content.js", "show-all-questions.js", "styles.css", "popup.html",
+        "settings.js", "content.js", "show-all-questions.js", "answer-reveal.js", "styles.css", "popup.html",
         "popup.css", "popup.js", "background.js"
     ]
 
@@ -247,8 +247,13 @@ def check_css():
           "Assignment answer hiding covers revealed and expected answers")
     check(".choice.is-correct" in css and ".choice.is-wrong" in css,
           "Assignment answer hiding neutralises correct and wrong choices")
-    check(".evaluated-answer .eval-header" in css and ".choice .choice-mark" in css,
+    check(".evaluated-answer:not([data-seek-revealed]) .eval-header" in css
+          and ".choice .choice-mark" in css,
           "Assignment answer hiding covers the verdict header and submitted-choice marker")
+    check(css.count(":not([data-seek-revealed])") >= 10 and "data-seek-revealed" in read("answer-reveal.js"),
+          "Assignment answer hiding skips questions revealed with their Show answer button")
+    check(".debloat-answer-bar" in css and ".debloat-answer-toggle" in css,
+          "Show answer button is styled")
     check(".chip.correct .chip-number" in css and ".chip.correct.is-current" in css,
           "Assignment answer hiding neutralises the question chips")
     check("data-seek-answers" in read("content.js"),

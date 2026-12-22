@@ -4,7 +4,7 @@ Declutter and customize the IITM BS Degree SEEK Portal.
 
 [Download latest release](https://github.com/aloktripathi1/debloat-seek/releases/latest) · [Contributing](CONTRIBUTING.md) · [MIT License](LICENSE)
 
-Current version: **1.4.0**.
+Current version: **1.5.0**.
 
 **Unofficial, beta, not affiliated with IIT Madras.** Debloat SEEK is a free, local-only Chrome extension that hides clutter, cleans up the course overview and assessment pages, adds themes, shows every quiz question at once, and can hide assignment answers for practice.
 
@@ -32,7 +32,7 @@ The demo was recorded on the previous SEEK layout. It switches to the Black them
 ### Optional cleanup
 
 - Hide the video transcript panel
-- Hide assignment answers, expected answers, verdict headers, feedback, and correctness colours in reviewed assignments
+- **Hide assignment answers** hides expected answers, verdict headers, feedback, your submitted choice, and correctness colours in reviewed assignments. Each question gets a **Show answer** button to reveal just that one, and **Hide answer** to hide it again.
 - Hide the Objectives tab and panel while keeping other lesson tabs usable
 - Hide announcements
 - Hide the Forum button

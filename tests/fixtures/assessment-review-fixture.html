@@ -47,6 +47,37 @@
             </div>
           </div>
         </div>
+
+        <app-assessment-linear-view>
+          <div class="linear-view">
+            <section class="question-card" id="list-q1">
+              <h2 class="question-label">Question 1 / 2</h2>
+              <div class="evaluated-answer is-correct">
+                <div class="eval-header"><span class="eval-text">Answer is Correct</span></div>
+                <div class="submission-content">
+                  <button type="button" class="choice is-correct" role="radio" aria-checked="true">
+                    <span class="choice-indicator"><span class="radio is-checked"><span class="choice-mark"></span></span></span>
+                    <span class="choice-text">Option A</span>
+                    <app-badge class="reveal-badge">Correct</app-badge>
+                  </button>
+                </div>
+              </div>
+            </section>
+            <section class="question-card" id="list-q2">
+              <h2 class="question-label">Question 2 / 2</h2>
+              <div class="evaluated-answer is-incorrect">
+                <div class="eval-header"><span class="eval-text">Answer is Wrong</span></div>
+                <div class="submission-content">
+                  <button type="button" class="choice is-wrong" role="radio" aria-checked="true">
+                    <span class="choice-indicator"><span class="radio is-checked"><span class="choice-mark"></span></span></span>
+                    <span class="choice-text">Option B</span>
+                    <app-badge class="reveal-badge">Wrong</app-badge>
+                  </button>
+                </div>
+              </div>
+            </section>
+          </div>
+        </app-assessment-linear-view>
       </div>
     </app-assessment-question-view>
   </app-assessments-view>

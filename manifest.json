@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Debloat SEEK",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Locally declutter and theme the IIT Madras SEEK course interface without changing SEEK itself.",
   "minimum_chrome_version": "105",
   "permissions": [
@@ -48,7 +48,8 @@
         "https://seek.onlinedegree.iitm.ac.in/*"
       ],
       "js": [
-        "show-all-questions.js"
+        "show-all-questions.js",
+        "answer-reveal.js"
       ],
       "run_at": "document_idle",
       "all_frames": false

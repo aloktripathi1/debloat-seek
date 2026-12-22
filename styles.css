@@ -116,18 +116,20 @@ html[data-seek-objectives="on"] app-lesson-view .tab-bar-wrapper:has([data-seek-
  * per-question `.feedback` block. When this option is on, those review-only
  * markers are hidden or neutralised so the questions and options can be
  * reused for practice. Everything is scoped to the evaluated answer view, so
- * taking an assignment is never affected.
+ * taking an assignment is never affected. A question whose answer has been
+ * revealed with its "Show answer" button (see answer-reveal.js) carries
+ * data-seek-revealed and is skipped by every rule below.
  */
-html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer > .header,
-html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer .eval-header,
-html[data-seek-answers="on"] app-assessment-question-view .linear-view .evaluated-answer .eval-text,
+html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer:not([data-seek-revealed]) > .header,
+html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer:not([data-seek-revealed]) .eval-header,
+html[data-seek-answers="on"] app-assessment-question-view .linear-view .evaluated-answer:not([data-seek-revealed]) .eval-text,
 html[data-seek-answers="on"] app-assessment-question-view .linear-view .feedback,
-html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer .reveal-badge,
-html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer .choice-feedback,
-html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer .short-answer .answer-label,
-html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer .short-answer .show-submission,
-html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer .short-answer .submitted-content,
-html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer .short-answer .expected-answer,
+html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer:not([data-seek-revealed]) .reveal-badge,
+html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer:not([data-seek-revealed]) .choice-feedback,
+html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer:not([data-seek-revealed]) .short-answer .answer-label,
+html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer:not([data-seek-revealed]) .short-answer .show-submission,
+html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer:not([data-seek-revealed]) .short-answer .submitted-content,
+html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer:not([data-seek-revealed]) .short-answer .expected-answer,
 html[data-seek-answers="on"] app-assessment-question-view .chip.correct .badge,
 html[data-seek-answers="on"] app-assessment-question-view .chip.incorrect .badge,
 html[data-seek-answers="on"] app-assessment-question-view .chip.partial .badge,
@@ -136,34 +138,34 @@ html[data-seek-answers="on"] app-assessment-question-view .chip.eval-unanswered 
 }
 
 /* Remove the green/red option surfaces and the dashed expected state. */
-html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer .choice.is-correct,
-html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer .choice.is-expected,
-html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer .choice.is-wrong,
-html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer .choice.is-selected {
+html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer:not([data-seek-revealed]) .choice.is-correct,
+html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer:not([data-seek-revealed]) .choice.is-expected,
+html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer:not([data-seek-revealed]) .choice.is-wrong,
+html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer:not([data-seek-revealed]) .choice.is-selected {
   background: var(--color-background-surface-subtle) !important;
   border-color: transparent !important;
   border-style: solid !important;
 }
 
 /* Remove the selected-answer marker (filled radio or checked checkbox). */
-html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer .choice .choice-mark,
-html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer .choice .radio-dot,
-html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer .choice .checkbox svg {
+html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer:not([data-seek-revealed]) .choice .choice-mark,
+html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer:not([data-seek-revealed]) .choice .radio-dot,
+html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer:not([data-seek-revealed]) .choice .checkbox svg {
   display: none !important;
 }
 
-html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer .choice .radio.is-checked,
-html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer .choice .checkbox.is-checked {
+html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer:not([data-seek-revealed]) .choice .radio.is-checked,
+html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer:not([data-seek-revealed]) .choice .checkbox.is-checked {
   border-color: var(--color-border-default) !important;
   background: var(--color-background-surface-base) !important;
   color: transparent !important;
 }
 
 /* Keep the reviewed answer panel neutral instead of green/red. */
-html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer,
-html[data-seek-answers="on"] app-assessment-question-view .cell.has-success,
-html[data-seek-answers="on"] app-assessment-question-view .cell.has-error,
-html[data-seek-answers="on"] app-assessment-question-view .cell.has-warning {
+html[data-seek-answers="on"] app-assessment-question-view .evaluated-answer:not([data-seek-revealed]),
+html[data-seek-answers="on"] app-assessment-question-view .cell.has-success:not(:has(.evaluated-answer[data-seek-revealed])),
+html[data-seek-answers="on"] app-assessment-question-view .cell.has-error:not(:has(.evaluated-answer[data-seek-revealed])),
+html[data-seek-answers="on"] app-assessment-question-view .cell.has-warning:not(:has(.evaluated-answer[data-seek-revealed])) {
   border-color: var(--color-border-default) !important;
 }
 
@@ -200,6 +202,36 @@ html[data-seek-answers="on"] app-assessment-question-view .chip.incorrect.curren
 html[data-seek-answers="on"] app-assessment-question-view .chip.partial.current,
 html[data-seek-answers="on"] app-assessment-question-view .chip.eval-unanswered.current {
   border-color: var(--color-icon-default) !important;
+}
+
+/* "Show answer" button added to each reviewed question (answer-reveal.js). */
+html[data-seek-answers="on"] app-assessment-question-view .debloat-answer-bar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--color-border-default);
+}
+
+html[data-seek-answers="on"] app-assessment-question-view .debloat-answer-toggle {
+  appearance: none;
+  padding: 5px 12px;
+  border: 1px solid var(--color-border-default);
+  border-radius: 8px;
+  background: var(--color-background-surface-subtle);
+  color: var(--color-text-default);
+  font: inherit;
+  font-size: 1.2rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+html[data-seek-answers="on"] app-assessment-question-view .debloat-answer-toggle:hover {
+  background: var(--color-background-surface-strong);
+}
+
+html[data-seek-answers="on"] app-assessment-question-view .debloat-answer-toggle:focus-visible {
+  outline: 2px solid var(--color-border-focus, currentColor);
+  outline-offset: 2px;
 }
 
 /* ----------------------------------------------------------------------- */

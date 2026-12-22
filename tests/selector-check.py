@@ -323,16 +323,17 @@ def test_assessment_review():
     prefix = 'html[data-seek-answers="on"] app-assessment-question-view '
     soup.html["data-seek-answers"] = "on"
 
-    verdicts = soup.select(prefix + ".evaluated-answer .eval-header")
-    check(len(verdicts) == 1 and "decoy" not in (verdicts[0].get("id") or ""),
-          "answers hides the verdict and score header in the paged view")
+    hidden = ".evaluated-answer:not([data-seek-revealed])"
+    verdicts = soup.select(prefix + hidden + " .eval-header")
+    check(len(verdicts) == 3 and all("decoy" not in (v.get("id") or "") for v in verdicts),
+          "answers hides the verdict and score header in the paged and list views")
 
-    badges = soup.select(prefix + ".evaluated-answer .reveal-badge")
-    check(len(badges) == 2, "answers hides the Wrong and Expected badges")
+    badges = soup.select(prefix + hidden + " .reveal-badge")
+    check(len(badges) == 4, "answers hides the Wrong, Expected, and Correct badges")
 
-    marks = soup.select(prefix + ".evaluated-answer .choice .choice-mark")
-    check(len(marks) == 1 and marks[0].get("id") == "mark",
-          "answers hides the submitted-choice marker")
+    marks = soup.select(prefix + hidden + " .choice .choice-mark")
+    check(len(marks) == 3 and soup.select_one("#mark") in marks,
+          "answers hides the submitted-choice markers")
 
     chip_numbers = soup.select(prefix + ".chip.correct .chip-number, " + prefix + ".chip.incorrect .chip-number")
     check(len(chip_numbers) == 2, "answers neutralises the green and red chip numbers")
@@ -341,9 +342,19 @@ def test_assessment_review():
     check(len(soup.select(prefix + ".chip.correct .badge, " + prefix + ".chip.incorrect .badge")) == 2,
           "answers hides the chip check and cross badges")
 
-    check(soup.select_one("#plain-choice") not in soup.select(prefix + ".evaluated-answer .choice.is-wrong, "
-          + prefix + ".evaluated-answer .choice.is-expected"),
+    check(soup.select_one("#plain-choice") not in soup.select(prefix + hidden + " .choice.is-wrong, "
+          + prefix + hidden + " .choice.is-expected"),
           "answers leaves unmarked options alone")
+
+    # Revealing a question with its Show answer button lifts every hiding rule.
+    for evaluated in soup.select(".evaluated-answer"):
+        evaluated["data-seek-revealed"] = ""
+    check(len(soup.select(prefix + hidden + " .eval-header")) == 0
+          and len(soup.select(prefix + hidden + " .reveal-badge")) == 0
+          and len(soup.select(prefix + hidden + " .choice .choice-mark")) == 0,
+          "a revealed question is no longer matched by the hiding rules")
+    for evaluated in soup.select(".evaluated-answer"):
+        del evaluated["data-seek-revealed"]
 
     check(soup.select_one("#decoy-chip .chip-number") not in chip_numbers
           and soup.select_one("#decoy-choice-mark") not in marks,
