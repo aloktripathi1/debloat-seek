@@ -331,7 +331,7 @@ def check_public_docs():
     check((ROOT / "CONTRIBUTING.md").is_file(), "Contributor guide is present")
     check((ROOT / "LICENSE").is_file(), "License file is present")
     check("MIT License" in read("LICENSE"), "License is MIT")
-    check((ROOT / "docs" / "popup.png").is_file(), "Popup screenshot is present")
+    check((ROOT / "docs" / "popup-1.5.png").is_file(), "Popup screenshot is present")
     check("CONTRIBUTING.md" in read("README.md"),
           "README links to the contributor guide")
 

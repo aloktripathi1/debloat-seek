@@ -13,7 +13,7 @@ It does not call SEEK APIs, send data anywhere, or change course content, submis
 ## Demo
 
 <p align="center">
-  <img src="docs/showcase.gif" alt="Debloat SEEK turning off Prev/Next buttons, the Back to course tile, sidebar icons, the In Progress menu, Objectives, the transcript, Contents and Grades tabs, and the top header bar, then the Show answer button on a reviewed assignment" width="820">
+  <img src="docs/showcase-1.5.gif" alt="Debloat SEEK turning off Prev/Next buttons, the Back to course tile, sidebar icons, the In Progress menu, Objectives, the transcript, Contents and Grades tabs, and the top header bar, then the Show answer button on a reviewed assignment" width="820">
 </p>
 
 The demo starts from a stock lesson page and switches off the Previous/Next buttons, the Back to course tile, the sidebar status icons, the "In Progress" menu, Objectives, the transcript panel, the Contents | Grades tabs, and the top header bar, one at a time. It then opens a reviewed assignment, turns on **Hide assignment answers**, and uses the per-question **Show answer** button.
@@ -57,7 +57,7 @@ The demo starts from a stock lesson page and switches off the Previous/Next butt
 
 ## Popup
 
-<img src="docs/popup.png" alt="Debloat SEEK popup" width="360">
+<img src="docs/popup-1.5.png" alt="Debloat SEEK popup" width="360">
 
 ## Install
 
