@@ -13,10 +13,10 @@ It does not call SEEK APIs, send data anywhere, or change course content, submis
 ## Demo
 
 <p align="center">
-  <img src="docs/showcase.gif" alt="Debloat SEEK Black theme and cleanup sequence" width="820">
+  <img src="docs/showcase.gif" alt="Debloat SEEK turning off Prev/Next buttons, the Back to course tile, sidebar icons, the In Progress menu, Objectives, the transcript, Contents and Grades tabs, and the top header bar, then the Show answer button on a reviewed assignment" width="820">
 </p>
 
-The demo was recorded on the previous SEEK layout. It switches to the Black theme, then hides Previous/Next, Overview, the target divider, the course header, and the video transcript one by one. The Overview button and target divider no longer exist in SEEK, so those options were retired, and the top header option now targets SEEK's new top bar.
+The demo starts from a stock lesson page and switches off the Previous/Next buttons, the Back to course tile, the sidebar status icons, the "In Progress" menu, Objectives, the transcript panel, the Contents | Grades tabs, and the top header bar, one at a time. It then opens a reviewed assignment, turns on **Hide assignment answers**, and uses the per-question **Show answer** button.
 
 ## Features
 
