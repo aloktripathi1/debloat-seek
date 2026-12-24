@@ -28,6 +28,7 @@ The demo starts from a stock lesson page and switches off the Previous/Next butt
 - Hide the top header bar (Contents/Grades tabs, Forum, Calculator, Announcements, and the account button go with it)
 - Hide the "In Progress" status dropdown in the lesson title bar
 - Hide the status icons in the contents sidebar (not started, in progress, completed, and the check on completed weeks)
+- Hide the icon rail that appears when the contents sidebar is collapsed
 
 ### Optional cleanup
 

@@ -24,6 +24,7 @@
     calculator: false,
     lessonStatus: true,
     statusIcons: true,
+    outlineRail: true,
     theme: 'system'
   });
 
@@ -39,7 +40,8 @@
     'forum',
     'calculator',
     'lessonStatus',
-    'statusIcons'
+    'statusIcons',
+    'outlineRail'
   ]);
 
   const THEME_VALUES = Object.freeze(['system', 'light', 'dark', 'black']);

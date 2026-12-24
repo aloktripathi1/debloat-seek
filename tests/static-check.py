@@ -115,9 +115,9 @@ def check_popup():
     keys = [element.get("data-setting") for element in inputs]
 
     check(keys == [
-        "answers", "unitNav", "backToCourse", "header", "courseTabs", "lessonStatus", "statusIcons",
+        "answers", "unitNav", "backToCourse", "header", "courseTabs", "lessonStatus", "statusIcons", "outlineRail",
         "transcript", "objectives", "announcements", "forum", "calculator"
-    ], "Twelve independent settings are present in the expected order")
+    ], "Thirteen independent settings are present in the expected order")
 
     show_all = soup.select_one("#show-all-questions")
     check(show_all is not None and "Show all questions" in show_all.get_text(" "),
@@ -125,7 +125,7 @@ def check_popup():
 
     check(soup.select_one("#insert-answers") is None, "Insert-answers action is not offered")
 
-    default_keys = {"unitNav", "backToCourse", "header", "courseTabs", "lessonStatus", "statusIcons"}
+    default_keys = {"unitNav", "backToCourse", "header", "courseTabs", "lessonStatus", "statusIcons", "outlineRail"}
     for element in inputs:
         key = element.get("data-setting")
         checked = element.has_attr("checked")
@@ -153,7 +153,7 @@ def check_popup():
     check(soup.select_one("#restore-defaults") is not None, "Restore defaults control is present")
     check(soup.select_one("#status[role='status'][aria-live='polite']") is not None,
           "Accessible live status message is present")
-    check(len(soup.select("label.setting-row")) == 12, "Every setting has a clickable label row")
+    check(len(soup.select("label.setting-row")) == 13, "Every setting has a clickable label row")
     source_link = soup.select_one(f"a.source-link[href='{SOURCE_URL}']")
     check(source_link is not None, "Popup links to the public source repository")
     check(source_link is not None and source_link.get("target") == "_blank",
@@ -236,6 +236,7 @@ def check_css():
           "Calculator selectors are gated by their own state")
     check(css.count('html[data-seek-top-bar="on"]') == 1, "Top header bar is gated by its own state")
     check(css.count('html[data-seek-course-tabs="on"]') == 2, "Contents/Grades tabs are gated by their own state")
+    check(css.count('html[data-seek-outline-rail="on"]') == 1, "Sidebar icon rail is gated by its own state")
     check(css.count('html[data-seek-status-icons="on"]') == 2, "Sidebar status icons are gated by their own state")
     check(css.count('html[data-seek-lesson-status="on"]') == 1,
           "Lesson status is gated by its own state")

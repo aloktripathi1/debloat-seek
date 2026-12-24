@@ -51,6 +51,7 @@ SELECTORS = {
         '> app-tab-bar + span.vertical-divider-solid-light-thin'
     ),
     "lessonStatus": 'html[data-seek-lesson-status="on"] app-title-bar app-lesson-status',
+    "outlineRail": 'html[data-seek-outline-rail="on"] app-sidebar .outline-rail',
     "statusIcons": (
         'html[data-seek-status-icons="on"] app-sidebar .child-row app-icon.status-icon, '
         'html[data-seek-status-icons="on"] app-sidebar .unit-header app-icon.unit-done'
@@ -70,6 +71,7 @@ ATTRIBUTES = {
     "calculator": "data-seek-calculator",
     "lessonStatus": "data-seek-lesson-status",
     "statusIcons": "data-seek-status-icons",
+    "outlineRail": "data-seek-outline-rail",
 }
 
 ASSIGNMENT_SELECTORS = {
@@ -254,6 +256,14 @@ def test_on_states(soup):
           "lessonStatus is scoped inside the title bar")
     check(soup.select_one("#decoy-lesson-status") not in statuses,
           "lessonStatus selector does not match an unrelated status element")
+
+    rails = soup.select(SELECTORS["outlineRail"])
+    check(len(rails) == 1 and rails[0].get("id") == "outline-rail",
+          "outlineRail matches the collapsed-sidebar icon rail")
+    check(rails[0].find_parent("app-sidebar") is not None,
+          "outlineRail is scoped inside the sidebar")
+    check(soup.select_one("#decoy-outline-rail") not in rails,
+          "outlineRail selector does not match an unrelated rail")
 
     icons = soup.select(SELECTORS["statusIcons"])
     check(len(icons) == 4, "statusIcons matches the three lesson icons and the completed-week check")

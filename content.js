@@ -38,7 +38,8 @@
     forum: 'data-seek-forum',
     calculator: 'data-seek-calculator',
     lessonStatus: 'data-seek-lesson-status',
-    statusIcons: 'data-seek-status-icons'
+    statusIcons: 'data-seek-status-icons',
+    outlineRail: 'data-seek-outline-rail'
   });
 
   const SEEK_THEME_ATTRIBUTE = 'data-theme';

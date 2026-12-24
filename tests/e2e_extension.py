@@ -47,6 +47,7 @@ DEFAULT_SETTINGS = {
     "calculator": False,
     "lessonStatus": True,
     "statusIcons": True,
+    "outlineRail": True,
     "theme": "system"
 }
 
@@ -67,6 +68,7 @@ ATTRIBUTES = {
     "calculator": "data-seek-calculator",
     "lessonStatus": "data-seek-lesson-status",
     "statusIcons": "data-seek-status-icons",
+    "outlineRail": "data-seek-outline-rail",
 }
 
 TARGETS = {
@@ -85,6 +87,7 @@ TARGETS = {
     "courseTabs": 'nav.actions > app-tab-bar',
     "courseTabsDivider": 'nav.actions > app-tab-bar + span.vertical-divider-solid-light-thin',
     "lessonStatus": 'app-title-bar app-lesson-status',
+    "outlineRail": 'app-sidebar .outline-rail',
 }
 
 failures = []
@@ -256,6 +259,8 @@ def check_default_page(page, theme="system"):
     check_hidden(page, "#todo-icon", True, "not-started sidebar icon")
     check_hidden(page, "#unit-done-icon", True, "completed-week sidebar icon")
     check_hidden(page, "#unit-count", False, "week progress count")
+    check_hidden(page, TARGETS["outlineRail"], True, "collapsed sidebar icon rail")
+    check_hidden(page, "#decoy-outline-rail", False, "unrelated icon rail")
 
     # These must never be caught by the scoped selectors.
     check_hidden(page, "nav.actions > span.divider", False, "course-actions divider decoy")
@@ -1062,8 +1067,8 @@ def main():
                 )
 
                 check(get_popup_states(popup) == BOOLEAN_SETTINGS, "popup starts with safe boolean defaults")
-                check(popup.locator("#summary").inner_text() == "6 on · 6 off",
-                      "popup summary reports six on and six off")
+                check(popup.locator("#summary").inner_text() == "7 on · 6 off",
+                      "popup summary reports seven on and six off")
                 check(popup.locator("a.source-link").get_attribute("href")
                       == "https://github.com/aloktripathi1/debloat-seek",
                       "popup links to the public source repository")
@@ -1173,6 +1178,12 @@ def main():
                     check_hidden(page, icon, True, f"sidebar icon {icon} restored")
                 check_hidden(page, "#unit-count", False, "week progress count stays visible")
 
+                set_toggle(popup, page, "outlineRail", False)
+                check_hidden(page, TARGETS["outlineRail"], False, "icon rail after disabling")
+                check_hidden(page, "#decoy-outline-rail", False, "unrelated icon rail stays visible")
+                set_toggle(popup, page, "outlineRail", True)
+                check_hidden(page, TARGETS["outlineRail"], True, "icon rail restored")
+
                 set_toggle(popup, page, "header", False)
                 check_hidden(page, TARGETS["header"], False, "top header bar after disabling")
                 check_hidden(page, TARGETS["unitNav"], True, "unit navigation unaffected by header")
@@ -1269,6 +1280,7 @@ def main():
                 set_toggle(popup, page, "header", False)
                 set_toggle(popup, page, "courseTabs", False)
                 set_toggle(popup, page, "statusIcons", False)
+                set_toggle(popup, page, "outlineRail", False)
                 check_hidden(page, TARGETS["header"], False, "top header bar restored")
                 check_hidden(page, TARGETS["backToCourse"], False, "Back to course restored")
                 check_hidden(page, TARGETS["backToCourseDivider"], False, "Back to course divider restored")

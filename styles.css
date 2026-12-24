@@ -93,6 +93,15 @@ html[data-seek-status-icons="on"] app-sidebar .unit-header app-icon.unit-done {
   display: none !important;
 }
 
+/* F2. Icon rail of the collapsed contents sidebar ------------------------ */
+/*
+ * Collapsing the sidebar leaves a narrow rail with one icon per lesson and a
+ * status dot. The logo and the expand button stay.
+ */
+html[data-seek-outline-rail="on"] app-sidebar .outline-rail {
+  display: none !important;
+}
+
 /* Optional G. Objectives tab and panel ----------------------------------- */
 /*
  * SEEK's Objectives tab carries no stable class of its own. The content script
