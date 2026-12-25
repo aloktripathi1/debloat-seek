@@ -30,6 +30,9 @@
   const restoreButton = document.getElementById('restore-defaults');
   const showAllButton = document.getElementById('show-all-questions');
 
+  const GROUPS_KEY = 'debloatSeek.popup.groups';
+  const groups = [...document.querySelectorAll('details[data-group]')];
+
   let settings = { ...DEFAULT_SETTINGS };
   let saveChain = Promise.resolve();
 
@@ -51,6 +54,16 @@
 
       if (stateLabel) {
         stateLabel.textContent = enabled ? 'On' : 'Off';
+      }
+    }
+
+    for (const group of groups) {
+      const inputs = [...group.querySelectorAll('input[data-setting]')];
+      const on = inputs.filter((input) => settings[input.dataset.setting]).length;
+      const count = group.querySelector('[data-count-for]');
+
+      if (count) {
+        count.textContent = `${on} of ${inputs.length} on`;
       }
     }
 
@@ -184,6 +197,37 @@
     }
   }
 
+  // Which cleanup groups are open is a popup preference, not a SEEK setting.
+  function bindGroups() {
+    let saved = {};
+
+    try {
+      saved = JSON.parse(globalThis.localStorage.getItem(GROUPS_KEY) || '{}') || {};
+    } catch (error) {
+      saved = {};
+    }
+
+    for (const group of groups) {
+      if (typeof saved[group.dataset.group] === 'boolean') {
+        group.open = saved[group.dataset.group];
+      }
+
+      group.addEventListener('toggle', () => {
+        const state = {};
+
+        for (const other of groups) {
+          state[other.dataset.group] = other.open;
+        }
+
+        try {
+          globalThis.localStorage.setItem(GROUPS_KEY, JSON.stringify(state));
+        } catch (error) {
+          // Storage can be unavailable. The groups still open and close.
+        }
+      });
+    }
+  }
+
   function bindThemeControls() {
     for (const button of document.querySelectorAll('[data-theme-option]')) {
       const theme = button.dataset.themeOption;
@@ -211,6 +255,7 @@
     }
 
     bindThemeControls();
+    bindGroups();
 
     if (restoreButton) {
       restoreButton.addEventListener('click', restoreDefaults);

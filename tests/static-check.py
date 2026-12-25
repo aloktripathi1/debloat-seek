@@ -154,6 +154,20 @@ def check_popup():
     check(soup.select_one("#status[role='status'][aria-live='polite']") is not None,
           "Accessible live status message is present")
     check(len(soup.select("label.setting-row")) == 15, "Every setting has a clickable label row")
+
+    groups = soup.select("details.cleanup-group[data-group]")
+    check([g.get("data-group") for g in groups] == ["default", "optional"],
+          "Default and Optional cleanup are collapsible groups")
+    check(all(g.has_attr("open") for g in groups), "Both groups start open")
+    check(all(g.select_one("summary.cleanup-summary .chevron") is not None for g in groups),
+          "Each group header has a chevron")
+    check(all(g.select_one("summary [data-count-for]") is not None for g in groups),
+          "Each group header shows how many options are on")
+    check(sum(len(g.select("input[data-setting]")) for g in groups) == 14,
+          "The fourteen cleanup toggles sit inside a group (Hide assignment answers stays in Quiz)")
+    popup_js = read("popup.js")
+    check("bindGroups" in popup_js and "debloatSeek.popup.groups" in popup_js,
+          "The popup remembers which groups are open")
     source_link = soup.select_one(f"a.source-link[href='{SOURCE_URL}']")
     check(source_link is not None, "Popup links to the public source repository")
     check(source_link is not None and source_link.get("target") == "_blank",

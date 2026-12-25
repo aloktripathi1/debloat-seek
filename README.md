@@ -83,6 +83,7 @@ Click the Debloat SEEK icon in the toolbar.
 - Default cleanups are already on.
 - Optional cleanups are off until you switch them on.
 - Changes apply to open SEEK tabs immediately.
+- **Default cleanup** and **Optional cleanup** collapse with a click on their header. Each header shows how many of its options are on, and the popup remembers which groups you left open.
 - **Restore defaults** turns the default cleanups back on, the optional cleanups off, and the theme back to **System**.
 
 ## How it works

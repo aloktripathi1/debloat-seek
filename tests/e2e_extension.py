@@ -930,6 +930,48 @@ def check_start_collapsed(context, popup, page):
     set_toggle(popup, page, "startCollapsed", True)
 
 
+def check_popup_groups(context, extension_id, popup):
+    print("\nCollapsible cleanup groups")
+
+    def is_open(target, group):
+        return target.evaluate(f"() => document.querySelector('details[data-group={group}]').open")
+
+    def count(target, group):
+        return target.locator(f"[data-count-for={group}]").inner_text()
+
+    check(is_open(popup, "default") and is_open(popup, "optional"), "both groups start open")
+    check(count(popup, "default") == "9 of 9 on", f"default count shows what is on ({count(popup, 'default')})")
+    check(count(popup, "optional") == "0 of 5 on", f"optional count shows what is on ({count(popup, 'optional')})")
+
+    popup.locator("details[data-group=default] > summary").click()
+    check(not is_open(popup, "default"), "clicking the header collapses the group")
+    check(not popup.locator('input[data-setting="unitNav"]').is_visible(), "collapsed options are hidden")
+    check(popup.locator('input[data-setting="forum"]').is_visible(), "the other group stays open")
+    check(count(popup, "default") == "9 of 9 on", "a collapsed header still shows its count")
+
+    reopened = open_popup(context, extension_id)
+    check(not is_open(reopened, "default") and is_open(reopened, "optional"),
+          "the open or closed choice is remembered when the popup reopens")
+    reopened.locator("details[data-group=default] > summary").click()
+    check(reopened.locator('input[data-setting="unitNav"]').is_visible(), "expanding shows the options again")
+
+    reopened.locator('input[data-setting="forum"]').click(force=True)
+    reopened.wait_for_function(
+        "() => document.querySelector('#status')?.textContent.startsWith('Saved')", timeout=5000
+    )
+    check(count(reopened, "optional") == "1 of 5 on", "the count updates when an option changes")
+    reopened.locator('input[data-setting="forum"]').click(force=True)
+    reopened.wait_for_function(
+        "() => document.querySelector('#status')?.textContent.startsWith('Saved')", timeout=5000
+    )
+    check(count(reopened, "optional") == "0 of 5 on", "and goes back down")
+
+    reopened.keyboard.press("Tab")
+    reopened.close()
+    popup.locator("details[data-group=default] > summary").click()
+    check(is_open(popup, "default"), "the group can be reopened")
+
+
 def get_popup_states(popup):
     return popup.eval_on_selector_all(
         "input[data-setting]",
@@ -1160,6 +1202,8 @@ def main():
                       "popup links to the public source repository")
                 check(get_popup_theme(popup) == "system", "popup starts in System theme")
                 check(get_stored_settings(popup) == DEFAULT_SETTINGS, "defaults are persisted in chrome.storage.sync")
+
+                check_popup_groups(context, extension_id, popup)
 
                 print("\nTheme modes")
                 popup_system_surface = expected_popup_surface(popup)
