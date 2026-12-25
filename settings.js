@@ -25,6 +25,8 @@
     lessonStatus: true,
     statusIcons: true,
     outlineRail: true,
+    outlineLine: true,
+    startCollapsed: true,
     theme: 'system'
   });
 
@@ -41,7 +43,9 @@
     'calculator',
     'lessonStatus',
     'statusIcons',
-    'outlineRail'
+    'outlineRail',
+    'outlineLine',
+    'startCollapsed'
   ]);
 
   const THEME_VALUES = Object.freeze(['system', 'light', 'dark', 'black']);

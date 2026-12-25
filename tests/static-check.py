@@ -115,9 +115,9 @@ def check_popup():
     keys = [element.get("data-setting") for element in inputs]
 
     check(keys == [
-        "answers", "unitNav", "backToCourse", "header", "courseTabs", "lessonStatus", "statusIcons", "outlineRail",
+        "answers", "unitNav", "backToCourse", "header", "courseTabs", "lessonStatus", "statusIcons", "outlineRail", "outlineLine", "startCollapsed",
         "transcript", "objectives", "announcements", "forum", "calculator"
-    ], "Thirteen independent settings are present in the expected order")
+    ], "Fifteen independent settings are present in the expected order")
 
     show_all = soup.select_one("#show-all-questions")
     check(show_all is not None and "Show all questions" in show_all.get_text(" "),
@@ -125,7 +125,7 @@ def check_popup():
 
     check(soup.select_one("#insert-answers") is None, "Insert-answers action is not offered")
 
-    default_keys = {"unitNav", "backToCourse", "header", "courseTabs", "lessonStatus", "statusIcons", "outlineRail"}
+    default_keys = {"unitNav", "backToCourse", "header", "courseTabs", "lessonStatus", "statusIcons", "outlineRail", "outlineLine", "startCollapsed"}
     for element in inputs:
         key = element.get("data-setting")
         checked = element.has_attr("checked")
@@ -153,7 +153,7 @@ def check_popup():
     check(soup.select_one("#restore-defaults") is not None, "Restore defaults control is present")
     check(soup.select_one("#status[role='status'][aria-live='polite']") is not None,
           "Accessible live status message is present")
-    check(len(soup.select("label.setting-row")) == 13, "Every setting has a clickable label row")
+    check(len(soup.select("label.setting-row")) == 15, "Every setting has a clickable label row")
     source_link = soup.select_one(f"a.source-link[href='{SOURCE_URL}']")
     check(source_link is not None, "Popup links to the public source repository")
     check(source_link is not None and source_link.get("target") == "_blank",
@@ -237,6 +237,7 @@ def check_css():
     check(css.count('html[data-seek-top-bar="on"]') == 1, "Top header bar is gated by its own state")
     check(css.count('html[data-seek-course-tabs="on"]') == 2, "Contents/Grades tabs are gated by their own state")
     check(css.count('html[data-seek-outline-rail="on"]') == 1, "Sidebar icon rail is gated by its own state")
+    check(css.count('html[data-seek-outline-line="on"]') == 1, "Open week line is gated by its own state")
     check(css.count('html[data-seek-status-icons="on"]') == 2, "Sidebar status icons are gated by their own state")
     check(css.count('html[data-seek-lesson-status="on"]') == 1,
           "Lesson status is gated by its own state")
@@ -257,6 +258,8 @@ def check_css():
           "Show answer button is styled")
     check(".chip.correct .chip-number" in css and ".chip.correct.is-current" in css,
           "Assignment answer hiding neutralises the question chips")
+    check("startCollapsed" in read("settings.js") and "collapseDefaultUnit" in read("content.js"),
+          "Start collapsed is a setting handled by the content script")
     check("data-seek-answers" in read("content.js"),
           "Content script exposes the assignment answer state")
     check("app-sidebar nav.sidebar > .sidebar-header" in css,
@@ -332,7 +335,7 @@ def check_public_docs():
     check((ROOT / "CONTRIBUTING.md").is_file(), "Contributor guide is present")
     check((ROOT / "LICENSE").is_file(), "License file is present")
     check("MIT License" in read("LICENSE"), "License is MIT")
-    check((ROOT / "docs" / "popup-1.5.png").is_file(), "Popup screenshot is present")
+    check((ROOT / "docs" / "popup-1.6.png").is_file(), "Popup screenshot is present")
     check("CONTRIBUTING.md" in read("README.md"),
           "README links to the contributor guide")
 

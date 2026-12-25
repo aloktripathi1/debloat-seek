@@ -39,7 +39,9 @@
     calculator: 'data-seek-calculator',
     lessonStatus: 'data-seek-lesson-status',
     statusIcons: 'data-seek-status-icons',
-    outlineRail: 'data-seek-outline-rail'
+    outlineRail: 'data-seek-outline-rail',
+    outlineLine: 'data-seek-outline-line',
+    startCollapsed: 'data-seek-start-collapsed'
   });
 
   const SEEK_THEME_ATTRIBUTE = 'data-theme';
@@ -549,6 +551,89 @@
     outlineObserver.observe(document.body, { childList: true, subtree: true });
   }
 
+  /*
+   * SEEK opens a course on its first lesson with that lesson's week expanded.
+   * When "Start collapsed" is on, close that week once, on the first outline
+   * render of the page. The lesson itself stays open, and a course that
+   * resumes in any other week is left alone. SEEK does not re-open the week.
+   */
+  const decidedCourses = new Set();
+  let introObserver = null;
+  let introTimer = 0;
+
+  function currentCourseKey() {
+    const match = globalThis.location
+      && globalThis.location.pathname.match(/^\/courses\/([^/]+)/i);
+
+    return match ? match[1] : null;
+  }
+
+  // Returns true once the outline has rendered enough to decide.
+  function collapseDefaultUnit() {
+    const nav = document.querySelector('app-sidebar .outline-nav');
+    const first = nav && nav.querySelector('.unit-container');
+    const selected = nav && nav.querySelector('.child-row.is-selected');
+
+    if (!first || !selected) {
+      return false;
+    }
+
+    const isDefaultLanding = first.classList.contains('is-open')
+      && first.querySelector('.child-row') === selected;
+
+    if (isDefaultLanding) {
+      first.querySelector('.unit-header')?.click();
+    }
+
+    return true;
+  }
+
+  function checkIntroUnit() {
+    introTimer = 0;
+
+    const course = currentCourseKey();
+
+    if (!course || decidedCourses.has(course) || !currentSettings || !currentSettings.startCollapsed) {
+      return;
+    }
+
+    if (collapseDefaultUnit()) {
+      decidedCourses.add(course);
+
+      if (introObserver) {
+        introObserver.disconnect();
+        introObserver = null;
+      }
+    }
+  }
+
+  function scheduleIntroCheck() {
+    if (!introTimer) {
+      introTimer = globalThis.setTimeout(checkIntroUnit, 60);
+    }
+  }
+
+  function watchIntroUnit() {
+    if (introObserver || !currentSettings || !currentSettings.startCollapsed) {
+      return;
+    }
+
+    if (!document.body) {
+      document.addEventListener('DOMContentLoaded', watchIntroUnit, { once: true });
+      return;
+    }
+
+    introObserver = new MutationObserver(scheduleIntroCheck);
+    introObserver.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['class']
+    });
+
+    scheduleIntroCheck();
+  }
+
   function resolveTheme(theme) {
     if (theme === 'system') {
       return globalThis.matchMedia
@@ -685,6 +770,7 @@
     watchSeekTheme();
     watchLessonTabs();
     watchOutline();
+    watchIntroUnit();
     markObjectivesTabs();
     chrome.storage.onChanged.addListener(handleStorageChange);
   }
@@ -699,6 +785,7 @@
     watchSeekTheme();
     watchLessonTabs();
     watchOutline();
+    watchIntroUnit();
     markObjectivesTabs();
   });
 })();

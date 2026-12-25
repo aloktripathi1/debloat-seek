@@ -102,6 +102,15 @@ html[data-seek-outline-rail="on"] app-sidebar .outline-rail {
   display: none !important;
 }
 
+/* F3. Line down the left edge of an open week --------------------------- */
+/*
+ * SEEK draws a border on the left of the expanded unit. The border keeps its
+ * width and only turns transparent, so nothing shifts.
+ */
+html[data-seek-outline-line="on"] app-sidebar .unit-container.is-open {
+  border-left-color: transparent !important;
+}
+
 /* Optional G. Objectives tab and panel ----------------------------------- */
 /*
  * SEEK's Objectives tab carries no stable class of its own. The content script

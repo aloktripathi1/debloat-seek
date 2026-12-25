@@ -29,6 +29,8 @@ The demo starts from a stock lesson page and switches off the Previous/Next butt
 - Hide the "In Progress" status dropdown in the lesson title bar
 - Hide the status icons in the contents sidebar (not started, in progress, completed, and the check on completed weeks)
 - Hide the icon rail that appears when the contents sidebar is collapsed
+- Hide the line down the left edge of an open week in the contents sidebar
+- When a course opens on its first lesson, keep the lesson but start with the Course Introduction week collapsed
 
 ### Optional cleanup
 
@@ -58,7 +60,7 @@ The demo starts from a stock lesson page and switches off the Previous/Next butt
 
 ## Popup
 
-<img src="docs/popup-1.5.png" alt="Debloat SEEK popup" width="360">
+<img src="docs/popup-1.6.png" alt="Debloat SEEK popup" width="360">
 
 ## Install
 

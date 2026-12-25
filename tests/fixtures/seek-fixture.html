@@ -506,47 +506,6 @@
           </app-course-outline-side-nav>
         </aside>
 
-        <app-sidebar>
-          <nav class="sidebar" aria-label="Course navigation">
-            <div class="sidebar-header">
-              <button type="button" class="back-tile" label="Back to course">
-                <span class="text">
-                  <span class="label">Back to course</span>
-                  <span class="hint">Course overview</span>
-                </span>
-              </button>
-            </div>
-            <span class="divider-solid-light-thin section-divider"></span>
-            <div class="outline-rail" id="outline-rail">
-              <button type="button" class="rail-item" aria-label="1. Risk and Reward"><span class="rail-status" data-tone="warning"></span></button>
-            </div>
-            <div class="sidebar-content">
-              <button type="button" class="unit-header">
-                <span class="unit-title">Week 1</span>
-                <app-icon class="app-icon unit-done color-success" id="unit-done-icon">✓</app-icon>
-              </button>
-              <button type="button" class="unit-header">
-                <span class="unit-title">Week 2</span>
-                <span class="unit-count" id="unit-count">1/2</span>
-              </button>
-              <button type="button" class="child-row">
-                <span class="child-title">About the Course</span>
-                <app-icon class="app-icon status-icon color-warning" id="progress-icon">◔</app-icon>
-              </button>
-              <button type="button" class="child-row">
-                <span class="child-title">Course Welcome</span>
-                <app-icon class="app-icon status-icon color-success" id="done-icon">✓</app-icon>
-              </button>
-              <button type="button" class="child-row">
-                <span class="child-title">Search Methods</span>
-                <app-icon class="app-icon status-icon color-secondary" id="todo-icon">○</app-icon>
-              </button>
-            </div>
-            <span id="footer-divider" class="divider-solid-light-thin section-divider"></span>
-            <div class="sidebar-footer">Footer</div>
-          </nav>
-        </app-sidebar>
-
         <section class="unit-pane">
           <app-course-unit-view>
             <div class="unit-view">
@@ -637,6 +596,7 @@
         <span id="decoy-section-divider" class="section-divider"></span>
         <app-lesson-status id="decoy-lesson-status">Unrelated status</app-lesson-status>
         <div id="decoy-outline-rail" class="outline-rail">Unrelated rail</div>
+        <div id="decoy-open-unit" class="unit-container is-open">Unrelated open unit</div>
         <app-icon id="decoy-progress-icon" class="app-icon status-icon color-warning">◔</app-icon>
         <app-icon id="decoy-unit-done" class="app-icon unit-done color-success">✓</app-icon>
         <nav id="decoy-unit-nav" class="unit-nav" aria-label="Other navigation">Other nav</nav>
@@ -657,6 +617,54 @@
         <aside id="decoy-outline-pane" class="outline-pane">Unrelated outline</aside>
       </section>
     </main>
+
+    <div class="side">
+    <app-sidebar>
+      <nav class="sidebar" aria-label="Course navigation">
+        <div class="sidebar-header">
+          <button type="button" class="back-tile" label="Back to course">
+            <span class="text">
+              <span class="label">Back to course</span>
+              <span class="hint">Course overview</span>
+            </span>
+          </button>
+        </div>
+        <span class="divider-solid-light-thin section-divider"></span>
+        <div class="outline-rail" id="outline-rail">
+          <button type="button" class="rail-item" aria-label="1. Risk and Reward"><span class="rail-status" data-tone="warning"></span></button>
+        </div>
+        <div class="sidebar-content">
+          <div class="unit-container is-open" id="open-unit">
+            <button type="button" class="unit-header" id="open-unit-header">
+              <span class="unit-title">Week 0</span>
+            </button>
+          </div>
+          <button type="button" class="unit-header">
+            <span class="unit-title">Week 1</span>
+            <app-icon class="app-icon unit-done color-success" id="unit-done-icon">✓</app-icon>
+          </button>
+          <button type="button" class="unit-header">
+            <span class="unit-title">Week 2</span>
+            <span class="unit-count" id="unit-count">1/2</span>
+          </button>
+          <button type="button" class="child-row">
+            <span class="child-title">About the Course</span>
+            <app-icon class="app-icon status-icon color-warning" id="progress-icon">◔</app-icon>
+          </button>
+          <button type="button" class="child-row">
+            <span class="child-title">Course Welcome</span>
+            <app-icon class="app-icon status-icon color-success" id="done-icon">✓</app-icon>
+          </button>
+          <button type="button" class="child-row">
+            <span class="child-title">Search Methods</span>
+            <app-icon class="app-icon status-icon color-secondary" id="todo-icon">○</app-icon>
+          </button>
+        </div>
+        <span id="footer-divider" class="divider-solid-light-thin section-divider"></span>
+        <div class="sidebar-footer">Footer</div>
+      </nav>
+    </app-sidebar>
+    </div>
   </app-root>
 </body>
 </html>

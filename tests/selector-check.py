@@ -52,6 +52,7 @@ SELECTORS = {
     ),
     "lessonStatus": 'html[data-seek-lesson-status="on"] app-title-bar app-lesson-status',
     "outlineRail": 'html[data-seek-outline-rail="on"] app-sidebar .outline-rail',
+    "outlineLine": 'html[data-seek-outline-line="on"] app-sidebar .unit-container.is-open',
     "statusIcons": (
         'html[data-seek-status-icons="on"] app-sidebar .child-row app-icon.status-icon, '
         'html[data-seek-status-icons="on"] app-sidebar .unit-header app-icon.unit-done'
@@ -72,6 +73,7 @@ ATTRIBUTES = {
     "lessonStatus": "data-seek-lesson-status",
     "statusIcons": "data-seek-status-icons",
     "outlineRail": "data-seek-outline-rail",
+    "outlineLine": "data-seek-outline-line",
 }
 
 ASSIGNMENT_SELECTORS = {
@@ -264,6 +266,12 @@ def test_on_states(soup):
           "outlineRail is scoped inside the sidebar")
     check(soup.select_one("#decoy-outline-rail") not in rails,
           "outlineRail selector does not match an unrelated rail")
+
+    lines = soup.select(SELECTORS["outlineLine"])
+    check(len(lines) == 1 and lines[0].get("id") == "open-unit",
+          "outlineLine matches only the open unit in the sidebar")
+    check(soup.select_one("#decoy-open-unit") not in lines,
+          "outlineLine selector does not match an open unit outside the sidebar")
 
     icons = soup.select(SELECTORS["statusIcons"])
     check(len(icons) == 4, "statusIcons matches the three lesson icons and the completed-week check")

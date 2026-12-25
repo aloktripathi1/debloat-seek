@@ -26,6 +26,36 @@ OVERVIEW_FIXTURE = (ROOT / "tests" / "fixtures" / "course-overview-fixture.html"
 ASSESSMENT_FIXTURE = (ROOT / "tests" / "fixtures" / "assessment-fixture.html").read_text(encoding="utf-8")
 ASSIGNMENT_FIXTURE = (ROOT / "tests" / "fixtures" / "assignment-fixture.html").read_text(encoding="utf-8")
 QUIZ_FIXTURE = (ROOT / "tests" / "fixtures" / "quiz-fixture.html").read_text(encoding="utf-8")
+def outline_page(open_unit, selected):
+    """A minimal copy of SEEK's contents sidebar. Clicking a unit header
+    toggles it, like SEEK's own component does."""
+    units = []
+    for number, title in enumerate(("Course Introduction", "Week 1", "Week 2")):
+        is_open = number == open_unit
+        rows = "".join(
+            f'<button type="button" class="child-row{" is-selected" if (number, row) == selected else ""}">'
+            f'<span class="child-title">Lesson {number}.{row}</span></button>'
+            for row in range(2)
+        )
+        units.append(
+            f'<div class="unit-container{" is-open" if is_open else ""}" id="unit-{number}">'
+            f'<button type="button" class="unit-header"><span class="unit-title">{title}</span></button>'
+            f'<div class="child-container"><div class="child-list">{rows}</div></div></div>'
+        )
+    return (
+        "<!doctype html><html><body><app-root><app-canvas><div class='side'><app-sidebar>"
+        "<nav class='sidebar'><div class='sidebar-content'><div class='outline-nav'>"
+        + "".join(units)
+        + "</div></div></nav></app-sidebar></div></app-canvas></app-root>"
+        "<script>document.addEventListener('click', (event) => {"
+        "const header = event.target.closest('.unit-header'); if (!header) return;"
+        "header.closest('.unit-container').classList.toggle('is-open');});</script>"
+        "</body></html>"
+    )
+
+
+OUTLINE_START = outline_page(open_unit=0, selected=(0, 0))
+OUTLINE_RESUME = outline_page(open_unit=2, selected=(2, 1))
 REVIEW_FIXTURE = (ROOT / "tests" / "fixtures" / "assessment-review-fixture.html").read_text(encoding="utf-8")
 MINIMAL = "<!doctype html><html lang='en'><body><h1>SEEK</h1></body></html>"
 SEEK_PATTERNS = [
@@ -48,6 +78,8 @@ DEFAULT_SETTINGS = {
     "lessonStatus": True,
     "statusIcons": True,
     "outlineRail": True,
+    "outlineLine": True,
+    "startCollapsed": True,
     "theme": "system"
 }
 
@@ -69,6 +101,8 @@ ATTRIBUTES = {
     "lessonStatus": "data-seek-lesson-status",
     "statusIcons": "data-seek-status-icons",
     "outlineRail": "data-seek-outline-rail",
+    "outlineLine": "data-seek-outline-line",
+    "startCollapsed": "data-seek-start-collapsed",
 }
 
 TARGETS = {
@@ -88,6 +122,7 @@ TARGETS = {
     "courseTabsDivider": 'nav.actions > app-tab-bar + span.vertical-divider-solid-light-thin',
     "lessonStatus": 'app-title-bar app-lesson-status',
     "outlineRail": 'app-sidebar .outline-rail',
+    "outlineLine": 'app-sidebar .unit-container.is-open',
 }
 
 failures = []
@@ -141,6 +176,10 @@ def route_handler(route):
         body = QUIZ_FIXTURE
     elif url.endswith("/courses/review"):
         body = REVIEW_FIXTURE
+    elif url.endswith("/courses/outline-start"):
+        body = OUTLINE_START
+    elif url.endswith("/courses/outline-resume"):
+        body = OUTLINE_RESUME
     else:
         body = FIXTURE
 
@@ -261,6 +300,10 @@ def check_default_page(page, theme="system"):
     check_hidden(page, "#unit-count", False, "week progress count")
     check_hidden(page, TARGETS["outlineRail"], True, "collapsed sidebar icon rail")
     check_hidden(page, "#decoy-outline-rail", False, "unrelated icon rail")
+    check(computed_style(page, TARGETS["outlineLine"], "border-left-color") == "rgba(0, 0, 0, 0)",
+          "the open week line is transparent")
+    check(computed_style(page, "#decoy-open-unit", "border-left-color") != "rgba(0, 0, 0, 0)",
+          "an open unit outside the sidebar keeps its border")
 
     # These must never be caught by the scoped selectors.
     check_hidden(page, "nav.actions > span.divider", False, "course-actions divider decoy")
@@ -844,6 +887,49 @@ def check_answer_reveal_current_layout(context):
     page.close()
 
 
+def check_start_collapsed(context, popup, page):
+    print("\nStart collapsed")
+
+    def unit_open(target, number):
+        return target.evaluate(
+            f"() => document.querySelector('#unit-{number}').classList.contains('is-open')"
+        )
+
+    opened = context.new_page()
+    opened.on("pageerror", lambda error: page_errors.append(f"outline: {error}"))
+    opened.goto("https://seek.study.iitm.ac.in/courses/outline-start", wait_until="domcontentloaded")
+    opened.wait_for_function(
+        "() => !document.querySelector('#unit-0').classList.contains('is-open')", timeout=5000
+    )
+    check(not unit_open(opened, 0), "the default first week starts collapsed")
+    check(opened.locator(".child-row.is-selected").count() == 1,
+          "the first lesson stays selected")
+    opened.locator("#unit-0 .unit-header").click()
+    check(unit_open(opened, 0), "the collapsed week can still be opened by hand")
+    opened.close()
+
+    resumed = context.new_page()
+    resumed.goto("https://seek.study.iitm.ac.in/courses/outline-resume", wait_until="domcontentloaded")
+    resumed.wait_for_function(
+        "() => document.documentElement.getAttribute('data-seek-start-collapsed') === 'on'", timeout=5000
+    )
+    resumed.wait_for_timeout(800)
+    check(unit_open(resumed, 2), "a course that resumes in a later week keeps that week open")
+    check(not unit_open(resumed, 0), "the first week stays closed when resuming")
+    resumed.close()
+
+    set_toggle(popup, page, "startCollapsed", False)
+    plain = context.new_page()
+    plain.goto("https://seek.study.iitm.ac.in/courses/outline-start", wait_until="domcontentloaded")
+    plain.wait_for_function(
+        "() => document.documentElement.getAttribute('data-seek-start-collapsed') === 'off'", timeout=5000
+    )
+    plain.wait_for_timeout(800)
+    check(unit_open(plain, 0), "with the option off the first week stays open")
+    plain.close()
+    set_toggle(popup, page, "startCollapsed", True)
+
+
 def get_popup_states(popup):
     return popup.eval_on_selector_all(
         "input[data-setting]",
@@ -1067,8 +1153,8 @@ def main():
                 )
 
                 check(get_popup_states(popup) == BOOLEAN_SETTINGS, "popup starts with safe boolean defaults")
-                check(popup.locator("#summary").inner_text() == "7 on · 6 off",
-                      "popup summary reports seven on and six off")
+                check(popup.locator("#summary").inner_text() == "9 on · 6 off",
+                      "popup summary reports nine on and six off")
                 check(popup.locator("a.source-link").get_attribute("href")
                       == "https://github.com/aloktripathi1/debloat-seek",
                       "popup links to the public source repository")
@@ -1184,6 +1270,15 @@ def main():
                 set_toggle(popup, page, "outlineRail", True)
                 check_hidden(page, TARGETS["outlineRail"], True, "icon rail restored")
 
+                set_toggle(popup, page, "outlineLine", False)
+                check(computed_style(page, TARGETS["outlineLine"], "border-left-color") != "rgba(0, 0, 0, 0)",
+                      "the open week line returns after disabling")
+                set_toggle(popup, page, "outlineLine", True)
+                check(computed_style(page, TARGETS["outlineLine"], "border-left-color") == "rgba(0, 0, 0, 0)",
+                      "the open week line is hidden again")
+
+                check_start_collapsed(context, popup, page)
+
                 set_toggle(popup, page, "header", False)
                 check_hidden(page, TARGETS["header"], False, "top header bar after disabling")
                 check_hidden(page, TARGETS["unitNav"], True, "unit navigation unaffected by header")
@@ -1281,6 +1376,8 @@ def main():
                 set_toggle(popup, page, "courseTabs", False)
                 set_toggle(popup, page, "statusIcons", False)
                 set_toggle(popup, page, "outlineRail", False)
+                set_toggle(popup, page, "outlineLine", False)
+                set_toggle(popup, page, "startCollapsed", False)
                 check_hidden(page, TARGETS["header"], False, "top header bar restored")
                 check_hidden(page, TARGETS["backToCourse"], False, "Back to course restored")
                 check_hidden(page, TARGETS["backToCourseDivider"], False, "Back to course divider restored")
